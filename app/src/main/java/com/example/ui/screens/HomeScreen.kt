@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Psychology
@@ -206,142 +207,12 @@ fun HomeScreen(
             )
         }
 
-        // Student Account & 2-Field Onboarding Card (Phone/Email OTP Login -> Student Name + Target Exam)
-        item {
-            com.example.ui.components.DashboardStudentAccountAndOnboardingCard(
-                uiState = uiState,
-                isHi = isHi,
-                onOpenPhoneOtpLogin = { viewModel.openAuthModal(com.example.model.AuthTab.PHONE_OTP) },
-                onOpenEmailOtpLogin = { viewModel.openAuthModal(com.example.model.AuthTab.EMAIL_OTP) },
-                onStudentNameChanged = { name -> viewModel.updateOnboardingStudentName(name) },
-                onTargetExamChanged = { exam -> viewModel.updateOnboardingTargetExam(exam) },
-                onCompleteAccountSetup = { name, exam -> viewModel.completeStudentAccountSetup(name, exam) },
-                onOpenEditAccountModal = { viewModel.openAccountSetupModal() },
-                onPracticeTargetExam = { examKey ->
-                    when (examKey.lowercase()) {
-                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
-                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
-                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
-                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
-                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
-                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
-                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
-                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
-                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
-                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
-                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
-                        "banking" -> {
-                            viewModel.selectPyqTestByCategory("banking")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        "railways" -> {
-                            viewModel.selectPyqTestByCategory("railways")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        else -> viewModel.startTest()
-                    }
-                }
-            )
-        }
-
-        // Strengthened Master Progress Tracker (Target Exam Readiness, 6-Metric Grid, Exam-Wise Bars & Milestones)
-        item {
-            com.example.ui.components.StrengthenedProgressTrackerSection(
-                uiState = uiState,
-                isHi = isHi,
-                onToggleExpanded = { viewModel.toggleProgressTrackerExpanded() },
-                onSelectExamForPractice = { examKey ->
-                    when (examKey.lowercase()) {
-                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
-                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
-                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
-                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
-                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
-                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
-                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
-                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
-                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
-                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
-                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
-                        "banking" -> {
-                            viewModel.selectPyqTestByCategory("banking")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        "railways" -> {
-                            viewModel.selectPyqTestByCategory("railways")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        else -> viewModel.startTest()
-                    }
-                },
-                onOpenPerformanceAnalytics = { viewModel.openPerformanceAnalytics() }
-            )
-        }
-
-        // Dedicated All-India & Target Exam Live Leaderboard (showing the student's created account Name & Target Exam)
-        item {
-            com.example.ui.components.DashboardLiveLeaderboardSection(
-                uiState = uiState,
-                isHi = isHi,
-                onSelectScope = { scope -> viewModel.selectLeaderboardScope(scope) },
-                onToggleExpanded = { viewModel.toggleDashboardLeaderboardExpanded() },
-                onOpenEditAccount = { viewModel.openAccountSetupModal() }
-            )
-        }
-
-        // Daily Streak & Quiz Rewards Tracking Banner prominently displayed on the Main Dashboard
-        item {
-            com.example.ui.components.DailyStreakDashboardBanner(
-                uiState = uiState,
-                isHi = isHi,
-                onStartDailyStreakQuiz = {
-                    val activeFilter = uiState.effectiveDashboardCategoryFilter().lowercase()
-                    when (activeFilter) {
-                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
-                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
-                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
-                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
-                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
-                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
-                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
-                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
-                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
-                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
-                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
-                        "banking" -> {
-                            viewModel.selectPyqTestByCategory("banking")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        "railways" -> {
-                            viewModel.selectPyqTestByCategory("railways")
-                            viewModel.navigateTo(AppScreen.TEST_SERIES)
-                        }
-                        else -> viewModel.startTest()
-                    }
-                }
-            )
-        }
-
-        // Daily Quiz Feature: Single High-Yield Practice Question from a Random Subject Every Day
-        // with immediate detailed explanation after submission to encourage daily app engagement
-        item {
-            com.example.ui.components.DailyQuizDashboardCard(
-                uiState = uiState,
-                isHi = isHi,
-                onSelectOption = { optIdx -> viewModel.selectDailyQuizOption(optIdx) },
-                onSubmitAnswer = { viewModel.submitDailyQuizAnswer() },
-                onToggleExplanation = { viewModel.toggleDailyQuizExplanation() },
-                onShuffleRandomSubject = { viewModel.shuffleDailyQuizQuestion() },
-                onOpenFullScreen = { viewModel.openDailyQuiz() }
-            )
-        }
-
-        // Hero Promotion Banner with Full-Clarity Uploaded Shakuntalam Logo (Symbol + Text)
+        // Hero Promotion Banner with Full-Clarity Uploaded Shakuntalam Logo (Symbol + Text) & New Year 85% OFF Badge
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(
                         Brush.verticalGradient(
@@ -368,11 +239,30 @@ fun HomeScreen(
                         .padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    // Full-Clarity Official Uploaded Logo (Winged 'S' + Book + Checkmark + SHAKUNTALAM • शकुंतलम • E-BOOKS & TEST SERIES)
+                    // New Year 85% OFF Launch Pill
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Color(0xFFDC2626))
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = if (isHi) "न्यू ईयर सेल • 85% OFF • ₹19/माह व ₹199/वर्ष" else "NEW YEAR OFFER • 85% OFF • ₹19/Mo & ₹199/Yr",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Full-Clarity Official Uploaded Logo
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(175.dp)
+                            .height(168.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(com.example.ui.components.EdTechProColors.DeepRoyalNavy)
                             .border(
@@ -461,168 +351,10 @@ fun HomeScreen(
             }
         }
 
-        // Owner / Publisher Portal Access Banner
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFEFF6FF))
-                    .border(1.dp, Color(0xFFBFDBFE), RoundedCornerShape(14.dp))
-                    .clickable { viewModel.openOwnerPortal() }
-                    .padding(14.dp)
-                    .testTag("home_owner_portal_banner")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Navy900),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CloudUpload,
-                                contentDescription = "Owner Portal",
-                                tint = SaffronGold,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (isHi) "प्रकाशक पोर्टल (Owner Portal)" else "Owner / Publisher Portal",
-                                    fontSize = 12.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Navy900
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(EmeraldLight)
-                                        .padding(horizontal = 5.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "PDF Upload",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = EmeraldSuccess
-                                    )
-                                }
-                            }
-                            Text(
-                                text = if (isHi) "आसानी से नई PDF ई-बुक्स अपलोड एवं डिलीट करें।" else "Easily upload and manage PDF study materials & e-books.",
-                                fontSize = 11.sp,
-                                color = Color(0xFF475569)
-                            )
-                        }
-                    }
-
-                    Icon(
-                        imageVector = Icons.Default.ArrowForward,
-                        contentDescription = null,
-                        tint = Navy900,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-
-        // Live Website & Download Links Banner
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFFEF3C7))
-                    .border(1.dp, Color(0xFFFDE68A), RoundedCornerShape(14.dp))
-                    .clickable { viewModel.openDownloadModal() }
-                    .padding(14.dp)
-                    .testTag("home_download_links_banner")
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Navy900),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Download,
-                                contentDescription = "Download Center",
-                                tint = SaffronGold,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = if (isHi) "वेबसाइट व ऐप डाउनलोड लिंक" else "Live Website & App Downloads",
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Navy900
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(Navy900)
-                                        .padding(horizontal = 5.dp, vertical = 2.dp)
-                                ) {
-                                    Text(
-                                        text = "Google Ready",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = SaffronGold
-                                    )
-                                }
-                            }
-                            Text(
-                                text = if (isHi) "लाइव वेब लिंक कॉपी करें एवं गूगल प्ले स्टोर पर अपलोड करने के चरण देखें।" else "Copy live website link & view steps to upload on Google Play Console.",
-                                fontSize = 11.sp,
-                                color = Color(0xFF78350F)
-                            )
-                        }
-                    }
-
-                    Icon(
-                        imageVector = Icons.Default.ArrowForward,
-                        contentDescription = null,
-                        tint = Navy900,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-
         // Section 1: All Competitive Exam Categories (Horizontal Grid / Chips)
         item {
             val displayedCategories = matchingCategories.ifEmpty { ExamCatalogData.categories }
-            Column(modifier = Modifier.padding(top = 20.dp)) {
+            Column(modifier = Modifier.padding(top = 8.dp)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -632,7 +364,7 @@ fun HomeScreen(
                 ) {
                     Column {
                         Text(
-                            text = if (isHi) "परीक्षा वर्ग (Competitive Exam Categories)" else "Exam Categories (All India)",
+                            text = if (isHi) "परीक्षा वर्ग (Exam Categories)" else "Exam Categories (All India)",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Navy900
@@ -674,7 +406,7 @@ fun HomeScreen(
             }
         }
 
-        // Netflix-Style All-Access Subscription Banner (₹9 / Month, ₹99 / Year & ₹399 / Lifetime)
+        // All-Access Subscription Banner (New Year 85% OFF: ₹19/Month, ₹199/Year & ₹399/Lifetime)
         item {
             com.example.ui.components.NetflixStyleSubscriptionBanner(
                 isSubscriptionActive = uiState.isAllAccessSubscriptionValid(),
@@ -701,10 +433,10 @@ fun HomeScreen(
             )
         }
 
-        // All-India Exam Practice Hub (Topic-Wise, Sectional, FLT, 5-Yr PYQ, Daily/Practice Quiz) & Free Branded Notes PDF Vault
+        // All-India Shakuntalam Super Hub (Topic-Wise, Sectional, FLT, 5-Yr PYQ, Daily/Practice Quiz) & Free Branded Notes PDF Vault
         item {
             val activeHubExamState = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("upsc") }
-            com.example.ui.components.AllIndiaTestbookSuperHubAndFreeNotesSection(
+            com.example.ui.components.AllIndiaShakuntalamSuperHubAndFreeNotesSection(
                 selectedExamKey = activeHubExamState.value,
                 isHi = isHi,
                 onSelectExamKey = { nextKey -> activeHubExamState.value = nextKey },
@@ -714,6 +446,215 @@ fun HomeScreen(
             )
         }
 
+        // Daily Streak & Quiz Rewards Tracking Banner
+        item {
+            com.example.ui.components.DailyStreakDashboardBanner(
+                uiState = uiState,
+                isHi = isHi,
+                onStartDailyStreakQuiz = {
+                    val activeFilter = uiState.effectiveDashboardCategoryFilter().lowercase()
+                    when (activeFilter) {
+                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
+                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
+                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
+                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
+                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
+                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
+                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
+                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
+                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
+                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
+                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
+                        "banking" -> {
+                            viewModel.selectPyqTestByCategory("banking")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        "railways" -> {
+                            viewModel.selectPyqTestByCategory("railways")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        else -> viewModel.startTest()
+                    }
+                }
+            )
+        }
+
+        // Daily Quiz Feature: Single High-Yield Practice Question from a Random Subject Every Day
+        item {
+            com.example.ui.components.DailyQuizDashboardCard(
+                uiState = uiState,
+                isHi = isHi,
+                onSelectOption = { optIdx -> viewModel.selectDailyQuizOption(optIdx) },
+                onSubmitAnswer = { viewModel.submitDailyQuizAnswer() },
+                onToggleExplanation = { viewModel.toggleDailyQuizExplanation() },
+                onShuffleRandomSubject = { viewModel.shuffleDailyQuizQuestion() },
+                onOpenFullScreen = { viewModel.openDailyQuiz() }
+            )
+        }
+
+        // Strengthened Master Progress Tracker (Target Exam Readiness, 6-Metric Grid, Exam-Wise Bars & Milestones)
+        item {
+            com.example.ui.components.StrengthenedProgressTrackerSection(
+                uiState = uiState,
+                isHi = isHi,
+                onToggleExpanded = { viewModel.toggleProgressTrackerExpanded() },
+                onSelectExamForPractice = { examKey ->
+                    when (examKey.lowercase()) {
+                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
+                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
+                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
+                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
+                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
+                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
+                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
+                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
+                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
+                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
+                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
+                        "banking" -> {
+                            viewModel.selectPyqTestByCategory("banking")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        "railways" -> {
+                            viewModel.selectPyqTestByCategory("railways")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        else -> viewModel.startTest()
+                    }
+                },
+                onOpenPerformanceAnalytics = { viewModel.openPerformanceAnalytics() }
+            )
+        }
+
+        // Dedicated All-India & Target Exam Live Leaderboard
+        item {
+            com.example.ui.components.DashboardLiveLeaderboardSection(
+                uiState = uiState,
+                isHi = isHi,
+                onSelectScope = { scope -> viewModel.selectLeaderboardScope(scope) },
+                onToggleExpanded = { viewModel.toggleDashboardLeaderboardExpanded() },
+                onOpenEditAccount = { viewModel.openAccountSetupModal() }
+            )
+        }
+
+        // Student Account & 2-Field Onboarding Card (Phone/Email OTP Login -> Student Name + Target Exam)
+        item {
+            com.example.ui.components.DashboardStudentAccountAndOnboardingCard(
+                uiState = uiState,
+                isHi = isHi,
+                onOpenPhoneOtpLogin = { viewModel.openAuthModal(com.example.model.AuthTab.PHONE_OTP) },
+                onOpenEmailOtpLogin = { viewModel.openAuthModal(com.example.model.AuthTab.EMAIL_OTP) },
+                onStudentNameChanged = { name -> viewModel.updateOnboardingStudentName(name) },
+                onTargetExamChanged = { exam -> viewModel.updateOnboardingTargetExam(exam) },
+                onCompleteAccountSetup = { name, exam -> viewModel.completeStudentAccountSetup(name, exam) },
+                onOpenEditAccountModal = { viewModel.openAccountSetupModal() },
+                onPracticeTargetExam = { examKey ->
+                    when (examKey.lowercase()) {
+                        "tet", "teaching", "ctet", "uptet", "utet" -> viewModel.startTetSectionTest("tet_sec_cdp_100")
+                        "iit_jee", "jee_neet", "jee" -> viewModel.startIitJeeSectionTest("jee_main_sec_physics_100")
+                        "neet", "neet_ug" -> viewModel.startNeetSectionTest("neet_sec_botany_100")
+                        "ugc_net", "ugc_csir_net", "ugc" -> viewModel.startUgcNetSectionTest("ugc_p1_sec_unit1_100")
+                        "ssc" -> viewModel.startSscSectionTest("ssc_gs_history")
+                        "upsc" -> viewModel.startUpscSectionTest("upsc_history")
+                        "uppcs" -> viewModel.startUppcsSectionTest("uppcs_history")
+                        "ukpsc" -> viewModel.startUkpscSectionTest("ukpsc_special_100")
+                        "bpsc" -> viewModel.startBpscSectionTest("bpsc_bihar_special")
+                        "upsssc" -> viewModel.startUpssscSectionTest("upsssc_up_special_250")
+                        "uksssc" -> viewModel.startUkssscSectionTest("uksssc_uk_special_250")
+                        "banking" -> {
+                            viewModel.selectPyqTestByCategory("banking")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        "railways" -> {
+                            viewModel.selectPyqTestByCategory("railways")
+                            viewModel.navigateTo(AppScreen.TEST_SERIES)
+                        }
+                        else -> viewModel.startTest()
+                    }
+                }
+            )
+        }
+
+        // Live Website & App Download Links Banner
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFFFEF3C7))
+                    .border(1.dp, Color(0xFFFDE68A), RoundedCornerShape(14.dp))
+                    .clickable { viewModel.openDownloadModal() }
+                    .padding(14.dp)
+                    .testTag("home_download_links_banner")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Navy900),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Download,
+                                contentDescription = "Download Center",
+                                tint = SaffronGold,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = if (isHi) "वेबसाइट व ऐप डाउनलोड / शेयर लिंक" else "Live Website & App Share Links",
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Navy900
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(Navy900)
+                                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "PWA Ready",
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SaffronGold
+                                    )
+                                }
+                            }
+                            Text(
+                                text = if (isHi) "Android, iOS, टैबलेट और लैपटॉप पर उपयोग करने व दोस्तों को भेजने के लिए टैप करें।" else "Use seamlessly on Android, iOS, Tablets & PC or invite friends.",
+                                fontSize = 11.sp,
+                                color = Color(0xFF78350F)
+                            )
+                        }
+                    }
+
+                    Icon(
+                        imageVector = Icons.Default.ArrowForward,
+                        contentDescription = null,
+                        tint = Navy900,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+
         // Dedicated E-Books & Downloaded Vault Section (Direct 1-Tap Access to All Downloaded E-Books & Free PDFs)
         item {
             com.example.ui.components.DedicatedEbooksAndDownloadedVaultSection(
@@ -721,7 +662,8 @@ fun HomeScreen(
                 isHi = isHi,
                 onReadEbook = { ebookItem -> viewModel.openReader(ebookItem, 0) },
                 onDownloadEbookOffline = { ebookItem -> viewModel.cacheStudyItemForOffline(ebookItem) },
-                onOpenFullEbookLibraryTab = { viewModel.navigateTo(AppScreen.LIBRARY) }
+                onOpenFullEbookLibraryTab = { viewModel.navigateTo(AppScreen.LIBRARY) },
+                onToggleEbookBookmark = { ebookItem -> viewModel.toggleEbookBookmark(ebookItem.id) }
             )
         }
 
@@ -3091,14 +3033,41 @@ fun HomeScreen(
 
                     Text(
                         text = if (isHi) {
-                            "• Android मोबाइल, टैबलेट, डेस्कटॉप एवं वेब पोर्टल के साथ 100% संगत।\n• हैकर-रोधी SQLi/XSS फ़ायरवॉल एवं DRM स्क्रीनशॉट लॉक सक्रिय।\n• आधिकारिक लिंक्ड UPI: ${uiState.ownerUpiId} (${uiState.ownerUpiMobile})"
+                            "• Android मोबाइल, iOS/iPad, टैबलेट, लैपटॉप एवं वेब पोर्टल के साथ 100% संगत।\n• आधिकारिक संपर्क: +91 ${com.example.ui.components.HeaderLogoSuperMenuState.contactPhone} • ${com.example.ui.components.HeaderLogoSuperMenuState.contactEmail}\n• आधिकारिक लिंक्ड UPI: ${uiState.ownerUpiId} (${uiState.ownerUpiMobile})"
                         } else {
-                            "• Seamless compatibility across Android, Tablets, Chromebooks & Web Portals.\n• Anti-Hacker SQLi/XSS Input Firewall & DRM PDF Anti-Piracy Shield active.\n• Official Verified UPI: ${uiState.ownerUpiId} (${uiState.ownerUpiMobile})"
+                            "• Seamless compatibility across Android, iOS/iPad, Tablets, Laptops & Web.\n• Official Support: +91 ${com.example.ui.components.HeaderLogoSuperMenuState.contactPhone} • ${com.example.ui.components.HeaderLogoSuperMenuState.contactEmail}\n• Official Verified UPI: ${uiState.ownerUpiId} (${uiState.ownerUpiMobile})"
                         },
                         fontSize = 11.sp,
                         color = Color(0xFFCBD5E1),
                         lineHeight = 16.sp
                     )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { viewModel.toggleAboutDialog(true) },
+                        shape = RoundedCornerShape(10.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, SaffronGold.copy(alpha = 0.7f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = SaffronGold),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("home_footer_about_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "About Shakuntalam",
+                            tint = SaffronGold,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isHi) "शकुंतलम के बारे में (About & Support)" else "About Shakuntalam & Support",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SaffronGold
+                        )
+                    }
                 }
             }
         }

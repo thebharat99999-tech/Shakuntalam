@@ -7,17 +7,41 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.components.AboutShakuntalamDialog
@@ -75,6 +99,15 @@ fun ShakuntalamApp(
     val subscriptionUiState by subscriptionViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    // Automatically fetch all AI Studio processes & activate live update sync when the app starts
+    LaunchedEffect(uiState.customTests.size, uiState.customStudyItems.size) {
+        com.example.ui.components.ShakuntalamCloudSyncApiEngine.connectAndFetchAllAiStudioProcesses(
+            pastedUrl = com.example.ui.components.ShakuntalamCloudSyncApiEngine.connectedAiStudioUrl,
+            totalCustomTests = uiState.customTests.size,
+            totalEbooks = uiState.customStudyItems.count { it.type == com.example.model.ContentType.EBOOK }
+        )
+    }
 
     // Synchronize active test with QuizViewModel & Firestore /students/{userId}/quiz_tests/{testId}
     LaunchedEffect(uiState.activeTest.testId, uiState.isLoggedIn) {
@@ -148,59 +181,119 @@ fun ShakuntalamApp(
             uiState.currentScreen != AppScreen.LIBRARY &&
             uiState.currentScreen != AppScreen.TEST_SERIES
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            if (showMainTopBar) {
-                ShakuntalamTopBar(
-                    cartCount = uiState.cartItems.size,
-                    language = uiState.selectedLanguage,
-                    isLoggedIn = uiState.isLoggedIn,
-                    userName = uiState.currentUser?.name,
-                    userAvatarLetter = uiState.currentUser?.avatarLetter,
-                    onNavigate = { screen -> viewModel.navigateTo(screen) },
-                    onOpenSearch = {
-                        viewModel.navigateTo(AppScreen.HOME)
-                    },
-                    onToggleLanguage = { viewModel.toggleLanguage() },
-                    onOpenOwnerPortal = {
-                        if (com.example.ui.components.HeaderLogoSuperMenuState.isOwnerUnlocked) {
-                            viewModel.openOwnerPortal()
-                        } else {
-                            com.example.ui.components.HeaderLogoSuperMenuState.openDrawerToSection("OWNER_SECTION")
-                        }
-                    },
-                    onOpenAbout = { viewModel.toggleAboutDialog(true) },
-                    onOpenAuth = { viewModel.openAuthModal() },
-                    onOpenProfile = { viewModel.navigateTo(AppScreen.PROFILE) },
-                    onOpenDownloads = { viewModel.openDownloadModal() }
-                )
-            }
-        },
-        bottomBar = {
-            if (!isFullScreen) {
-                ShakuntalamBottomNav(
-                    currentScreen = uiState.currentScreen,
-                    cartCount = uiState.cartItems.size,
-                    onNavigate = { screen -> viewModel.navigateTo(screen) },
-                    language = uiState.selectedLanguage
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when (uiState.currentScreen) {
-                AppScreen.HOME -> {
-                    HomeScreen(
-                        uiState = uiState,
-                        viewModel = viewModel
+    val isHi = uiState.selectedLanguage == com.example.model.AppLanguage.HINDI
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isExpandedScreen = maxWidth >= 840.dp
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                if (showMainTopBar) {
+                    ShakuntalamTopBar(
+                        cartCount = uiState.cartItems.size,
+                        language = uiState.selectedLanguage,
+                        isLoggedIn = uiState.isLoggedIn,
+                        userName = uiState.currentUser?.name,
+                        userAvatarLetter = uiState.currentUser?.avatarLetter,
+                        onNavigate = { screen -> viewModel.navigateTo(screen) },
+                        onOpenSearch = {
+                            viewModel.navigateTo(AppScreen.HOME)
+                        },
+                        onToggleLanguage = { viewModel.toggleLanguage() },
+                        onOpenOwnerPortal = {
+                            if (com.example.ui.components.HeaderLogoSuperMenuState.isOwnerUnlocked) {
+                                viewModel.openOwnerPortal()
+                            } else {
+                                com.example.ui.components.HeaderLogoSuperMenuState.openDrawerToSection("OWNER_SECTION")
+                            }
+                        },
+                        onOpenAbout = { viewModel.toggleAboutDialog(true) },
+                        onOpenAuth = { viewModel.openAuthModal() },
+                        onOpenProfile = { viewModel.navigateTo(AppScreen.PROFILE) },
+                        onOpenDownloads = { viewModel.openDownloadModal() }
                     )
                 }
+            },
+            bottomBar = {
+                if (!isFullScreen && !isExpandedScreen) {
+                    ShakuntalamBottomNav(
+                        currentScreen = uiState.currentScreen,
+                        cartCount = uiState.cartItems.size,
+                        onNavigate = { screen -> viewModel.navigateTo(screen) },
+                        language = uiState.selectedLanguage
+                    )
+                }
+            }
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                if (!isFullScreen && isExpandedScreen) {
+                    val railColors = NavigationRailItemDefaults.colors(
+                        selectedIconColor = com.example.ui.components.EdTechProColors.DeepRoyalNavy,
+                        selectedTextColor = com.example.ui.components.EdTechProColors.WarmGold,
+                        indicatorColor = com.example.ui.components.EdTechProColors.WarmGold,
+                        unselectedIconColor = Color(0xFF94A3B8),
+                        unselectedTextColor = Color(0xFFCBD5E1)
+                    )
+                    NavigationRail(
+                        modifier = Modifier.fillMaxHeight(),
+                        containerColor = com.example.ui.components.EdTechProColors.DeepRoyalNavy,
+                        contentColor = Color.White
+                    ) {
+                        val navItems = listOf(
+                            Triple(AppScreen.HOME, if (isHi) "होम" else "Home", Icons.Filled.Home to Icons.Outlined.Home),
+                            Triple(AppScreen.LIBRARY, if (isHi) "लाइब्रेरी" else "Library", Icons.Filled.Bookmark to Icons.Outlined.BookmarkBorder),
+                            Triple(AppScreen.TEST_SERIES, if (isHi) "टेस्ट" else "Tests", Icons.Filled.Quiz to Icons.Outlined.Quiz),
+                            Triple(AppScreen.EXPLORER, if (isHi) "परीक्षाएं" else "Exams", Icons.Filled.Category to Icons.Outlined.Category),
+                            Triple(AppScreen.PROFILE, if (isHi) "प्रोफाइल" else "Profile", Icons.Filled.Person to Icons.Outlined.Person)
+                        )
+                        navItems.forEach { (screen, label, icons) ->
+                            val selected = uiState.currentScreen == screen
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { viewModel.navigateTo(screen) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) icons.first else icons.second,
+                                        contentDescription = label
+                                    )
+                                },
+                                label = { Text(text = label, fontSize = 11.sp, maxLines = 1) },
+                                colors = railColors
+                            )
+                        }
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (isExpandedScreen && !isFullScreen) {
+                                    Modifier.widthIn(max = 1040.dp)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    ) {
+                        when (uiState.currentScreen) {
+                            AppScreen.HOME -> {
+                                HomeScreen(
+                                    uiState = uiState,
+                                    viewModel = viewModel
+                                )
+                            }
                 AppScreen.EXPLORER -> {
                     ExplorerScreen(
                         uiState = uiState,
@@ -275,11 +368,19 @@ fun ShakuntalamApp(
                 )
             }
 
-            // About Dialog
+            // About Dialog (with discreet Owner Dashboard corner at bottom)
             if (uiState.showAboutDialog) {
                 AboutShakuntalamDialog(
                     language = uiState.selectedLanguage,
-                    onDismiss = { viewModel.toggleAboutDialog(false) }
+                    onDismiss = { viewModel.toggleAboutDialog(false) },
+                    onOpenOwnerDashboard = {
+                        viewModel.toggleAboutDialog(false)
+                        if (com.example.ui.components.HeaderLogoSuperMenuState.isOwnerUnlocked) {
+                            viewModel.openOwnerPortal()
+                        } else {
+                            com.example.ui.components.HeaderLogoSuperMenuState.openDrawerToSection("OWNER_SECTION")
+                        }
+                    }
                 )
             }
 
@@ -363,7 +464,10 @@ fun ShakuntalamApp(
                     onDismiss = { viewModel.closePaymentGateway() },
                     onPaymentSuccess = { receipt -> viewModel.onPaymentSuccess(receipt) }
                 )
+                }
             }
         }
     }
+}
+}
 }

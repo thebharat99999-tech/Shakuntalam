@@ -190,7 +190,7 @@ fun IndividualTestSeriesCard(
             HorizontalDivider(color = EdTechProColors.SlateBorder)
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Testbook-Style Sub-Row: Bilingual Tag + Aspirants Count + Pass Pro Badge
+            // Shakuntalam Sub-Row: Bilingual Tag + Aspirants Count + Pro Pass Badge
             val aspirantsCount = remember(mockTest.testId) {
                 val seed = mockTest.testId.hashCode().let { if (it < 0) -it else it }
                 val thousands = 12 + (seed % 35)

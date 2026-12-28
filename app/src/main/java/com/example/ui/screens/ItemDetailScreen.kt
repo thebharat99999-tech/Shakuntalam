@@ -232,12 +232,31 @@ fun ItemDetailScreen(
                         )
                     }
 
-                    Row {
-                        IconButton(onClick = { viewModel.toggleWishlist(item.id) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedButton(
+                            onClick = { viewModel.toggleEbookBookmark(item.id) },
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier
+                                .height(34.dp)
+                                .testTag("detail_bookmark_button")
+                        ) {
                             Icon(
-                                imageVector = if (isWishlisted) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                contentDescription = "Wishlist",
-                                tint = if (isWishlisted) SaffronGold else Color(0xFF64748B)
+                                imageVector = if (uiState.isEbookBookmarked(item.id)) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = "Bookmark to My Library",
+                                tint = if (uiState.isEbookBookmarked(item.id)) SaffronGold else Color(0xFF64748B),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = if (uiState.isEbookBookmarked(item.id)) {
+                                    if (isHi) "बुकमार्क है" else "Bookmarked"
+                                } else {
+                                    if (isHi) "बुकमार्क करें" else "Bookmark"
+                                },
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Navy900
                             )
                         }
                     }

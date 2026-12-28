@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shakuntalam — E-Books & Test Series</title>
+  <meta name="description" content="Shakuntalam — India's Bilingual E-Books & Competitive Exam Test Series Platform (UPSC, State PCS, UP Police, UPSSSC, SSC, UGC NET, IIT JEE, NEET, Banking, Railways & TET). New Year 85% OFF!" />
+  <meta name="theme-color" content="#091E3A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Shakuntalam" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon-192.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.svg" />
+  <style>
+    :root {
+      --navy-950: #061529;
+      --navy-900: #091E3A;
+      --navy-800: #0D254C;
+      --gold: #E67E22;
+      --gold-bright: #F59E0B;
+      --emerald: #059669;
+      --danger: #DC2626;
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--navy-950), var(--navy-900) 55%, var(--navy-800));
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      background: rgba(13, 37, 76, 0.92);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 22px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .offer-pill {
+      display: inline-block;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 5vw, 40px);
+      color: var(--gold-bright);
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      margin: 0 auto 22px;
+      max-width: 660px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+    .plan {
+      background: rgba(6, 21, 41, 0.72);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+      padding: 18px 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .plan.popular {
+      border: 2px solid var(--gold-bright);
+      background: rgba(245, 158, 11, 0.1);
+    }
+    .plan-badge {
+      display: inline-block;
+      background: var(--emerald);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .plan.popular .plan-badge {
+      background: var(--gold-bright);
+      color: var(--navy-900);
+    }
+    .plan-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .mrp {
+      color: #94A3B8;
+      text-decoration: line-through;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+    .price {
+      font-size: 28px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .per {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #E2E8F0;
+    }
+    .footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .footer a {
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    #pwa-status {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #6EE7B7;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="offer-pill">NEW YEAR OFFER • 85% OFF • LAUNCH JAN 1</span>
+    <h1>Shakuntalam (शकुंतलम)</h1>
+    <p class="subtitle">
+      भारत की सभी प्रतियोगी परीक्षाओं (UPSC, State PCS, UP Police, UPSSSC, SSC, UGC NET, IIT JEE, NEET, Banking, Railways &amp; TET) के लिए द्विभाषी E-Books, 700+ टेस्ट सीरीज़ और रैंक एनालिटिक्स।
+    </p>
+
+    <section class="plans" aria-label="New Year 85% OFF Subscription Plans">
+      <div class="plan">
+        <span class="plan-badge">85% OFF</span>
+        <div class="plan-title">Monthly Pass (30 Days)</div>
+        <div><span class="mrp">₹129</span><span class="price">₹19</span><span class="per"> / माह</span></div>
+      </div>
+      <div class="plan popular">
+        <span class="plan-badge">BEST VALUE • 85% OFF</span>
+        <div class="plan-title">Yearly Pass (365 Days)</div>
+        <div><span class="mrp">₹1,329</span><span class="price">₹199</span><span class="per"> / वर्ष</span></div>
+      </div>
+      <div class="plan">
+        <span class="plan-badge">85% OFF</span>
+        <div class="plan-title">Lifetime Master Pass</div>
+        <div><span class="mrp">₹2,660</span><span class="price">₹399</span><span class="per"> / आजीवन</span></div>
+      </div>
+    </section>
+
+    <div class="features">
+      <span class="chip">Android</span>
+      <span class="chip">iPhone / iPad</span>
+      <span class="chip">Tablet</span>
+      <span class="chip">Laptop &amp; PC</span>
+      <span class="chip">Offline E-Book Vault</span>
+      <span class="chip">Bilingual Test Series</span>
+    </div>
+
+    <div class="footer">
+      आधिकारिक संपर्क: <a href="tel:+916396817525">+91 6396817525</a> •
+      <a href="mailto:thebharat99999@gmail.com">thebharat99999@gmail.com</a>
+      <div id="pwa-status">PWA Standalone Ready • Live Network-First Updates Active</div>
+    </div>
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      const registerAndFetchLatestUpdates = async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('/sw.js', {
+            scope: '/',
+            updateViaCache: 'none'
+          });
+
+          if (navigator.onLine) {
+            await registration.update();
+          }
+
+          if (registration.waiting) {
+            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+
+          registration.addEventListener('updatefound', () => {
+            const installingWorker = registration.installing;
+            if (installingWorker) {
+              installingWorker.addEventListener('statechange', () => {
+                if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  installingWorker.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            }
+          });
+
+          window.addEventListener('online', () => {
+            registration.update();
+            if (navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ type: 'FORCE_UPDATE_SYNC' });
+            }
+          });
+        } catch (err) {
+          console.error('Shakuntalam PWA Service Worker registration error:', err);
+        }
+      };
+
+      window.addEventListener('load', registerAndFetchLatestUpdates);
+    }
+  </script>
+</body>
+</html>

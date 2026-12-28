@@ -842,9 +842,11 @@ fun ProfessionalStructuredExplanationCard(
 }
 
 /**
- * Netflix-Style All-Access Subscription Banner (₹9 / Month, ₹99 / Year & ₹399 / Lifetime)
- * Displays active pass status with remaining days countdown, or 1-tap checkout buttons
- * for ₹9/Month (30 days), ₹99/Year (365 days), and ₹399/Lifetime unlocking ALL Test Series & Paid Exams.
+ * Shakuntalam All-Access Subscription Banner (New Year 85% OFF Special)
+ * Displays active pass status with remaining days countdown, or 1-tap checkout cards:
+ * - Monthly: ₹19/Month (MRP ₹129 • 85% New Year Discount • 30 Days)
+ * - Yearly: ₹199/Year (MRP ₹1,329 • 85% New Year Discount • 365 Days)
+ * - Lifetime: ₹399/Lifetime (MRP ₹2,660 • 85% New Year Discount)
  */
 @Composable
 fun NetflixStyleSubscriptionBanner(
@@ -872,15 +874,15 @@ fun NetflixStyleSubscriptionBanner(
                     colors = if (isSubscriptionActive) {
                         listOf(EmeraldSuccess, EdTechProColors.ElectricCyan)
                     } else {
-                        listOf(EdTechProColors.WarmGold, EdTechProColors.ElectricCyan)
+                        listOf(EdTechProColors.WarmGold, Color(0xFFFF6B35), EdTechProColors.ElectricCyan)
                     }
                 ),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(20.dp)
             )
             .testTag("netflix_subscription_banner_card"),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = EdTechProColors.DeepRoyalNavy),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
         Column(
             modifier = Modifier
@@ -888,13 +890,43 @@ fun NetflixStyleSubscriptionBanner(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            EdTechProColors.DeepRoyalNavy,
+                            Color(0xFF0A1E3D),
                             EdTechProColors.ElevatedNavy
                         )
                     )
                 )
                 .padding(14.dp)
         ) {
+            // New Year 85% OFF Flash Ribbon
+            if (!isSubscriptionActive) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFDC2626), Color(0xFFEA580C), Color(0xFFD97706))
+                            )
+                        )
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = if (isHi)
+                            "🎉 न्यू ईयर महा-बचत ऑफर • सभी प्लान पर 85% छूट 🎉"
+                        else
+                            "🎉 NEW YEAR SPECIAL OFFER • FLAT 85% OFF ALL PLANS 🎉",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -904,16 +936,16 @@ fun NetflixStyleSubscriptionBanner(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    ShakuntalamBrandCrestBadge(size = 36.dp, showGlowRing = true)
+                    ShakuntalamBrandCrestBadge(size = 38.dp, showGlowRing = true)
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = if (isHi)
-                                    "शकुंतलम ऑल-एक्सेस पास (All-Exam Pass)"
+                                    "शकुंतलम सुपर पास"
                                 else
-                                    "SHAKUNTALAM ALL-ACCESS PASS",
-                                fontSize = 13.sp,
+                                    "SHAKUNTALAM SUPER PASS",
+                                fontSize = 13.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = EdTechProColors.WarmGold
                             )
@@ -923,39 +955,39 @@ fun NetflixStyleSubscriptionBanner(
                                     .clip(RoundedCornerShape(5.dp))
                                     .background(
                                         if (isSubscriptionActive) EmeraldSuccess.copy(alpha = 0.22f)
-                                        else EdTechProColors.ElectricCyan.copy(alpha = 0.2f)
+                                        else Color(0xFFDC2626).copy(alpha = 0.28f)
                                     )
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                                     .testTag("subscription_status_badge")
                             ) {
                                 Text(
                                     text = if (isSubscriptionActive) {
-                                        if (isHi) "सक्रिय ($remainingDays दिन शेष)" else "ACTIVE ($remainingDays DAYS LEFT)"
+                                        if (isHi) "सक्रिय ($remainingDays दिन शेष)" else "ACTIVE ($remainingDays DAYS)"
                                     } else {
-                                        if (isHi) "₹9/माह • ₹99/वर्ष • ₹399 आजीवन" else "₹9/MO • ₹99/YR • ₹399 LIFE"
+                                        "85% OFF"
                                     },
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isSubscriptionActive) Color(0xFF6EE7B7) else Color(0xFF67E8F9)
+                                    color = if (isSubscriptionActive) Color(0xFF6EE7B7) else Color(0xFFFECACA)
                                 )
                             }
                         }
                         Text(
                             text = if (isSubscriptionActive) {
                                 val planLabel = when (activePlanCode) {
-                                    "LIFETIME_399" -> "₹399/Lifetime (Unlimited)"
-                                    "YEARLY_99" -> "₹99/Year (365 Days)"
-                                    else -> "₹9/Month (30 Days)"
+                                    "LIFETIME_399" -> if (isHi) "₹399/लाइफटाइम" else "₹399/Lifetime"
+                                    "YEARLY_99" -> if (isHi) "₹199/वर्ष (365 दिन)" else "₹199/Year (365 Days)"
+                                    else -> if (isHi) "₹19/माह (30 दिन)" else "₹19/Month (30 Days)"
                                 }
                                 if (isHi)
-                                    "प्लान: $planLabel • सभी पेड और फ्री टेस्ट सीरीज़ अनलॉक हैं (अवधि पूर्ण होने पर स्वतः लॉक)"
+                                    "प्लान: $planLabel • सभी परीक्षाओं के टेस्ट व ई-बुक्स अनलॉक हैं।"
                                 else
-                                    "Plan: $planLabel • All Exams & Paid Test Series Unlocked (Auto-expires after validity)"
+                                    "Plan: $planLabel • All Exams & Paid Test Series Unlocked."
                             } else {
                                 if (isHi)
-                                    "भुगतान कटने के बाद सभी परीक्षाओं (UPSC, PCS, SSC, RRB, JE, NEET, Banking, TET) के पेड फुल-लेंथ, सेक्शनल व PYQ टेस्ट अनलॉक करें!"
+                                    "एक ही पास से UPSC, PCS, SSC, UP Police, Railway, Banking, NEET, JEE, UGC NET व TET के 700+ टेस्ट अनलॉक करें!"
                                 else
-                                    "All-Exam Pass: Unlock ALL Paid Full-Length, Sectional, Topic-Wise & 5-Yr PYQ Tests upon payment!"
+                                    "One pass unlocks 700+ Full-Length, Sectional & PYQ Tests across all 14 Indian exam categories!"
                             },
                             fontSize = 10.5.sp,
                             color = Color(0xFFCBD5E1),
@@ -967,27 +999,27 @@ fun NetflixStyleSubscriptionBanner(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Three Plan Cards Side-by-Side: ₹9 / Month (30d), ₹99 / Year (365d), ₹399 / Lifetime
+            // Three Plan Cards Side-by-Side with Strikethrough Real Price & 85% OFF
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Plan 1: ₹9 / Month (1 Month = 30 Days)
+                // Plan 1: ₹19 / Month (MRP ₹129 — 85% New Year Discount)
                 val isMonthlyActive = isSubscriptionActive && activePlanCode == "MONTHLY_9"
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             if (isMonthlyActive) Color(0xFF064E3B) else Color(0xFF162A45)
                         )
                         .border(
                             width = 1.5.dp,
                             color = if (isMonthlyActive) EmeraldSuccess else EdTechProColors.ElectricCyan,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .clickable { onSubscribeMonthly9() }
-                        .padding(9.dp)
+                        .padding(10.dp)
                         .testTag("subscribe_monthly_9_btn")
                 ) {
                     Row(
@@ -996,7 +1028,7 @@ fun NetflixStyleSubscriptionBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isHi) "1 महीना" else "MONTHLY",
+                            text = if (isHi) "मासिक" else "MONTHLY",
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFF67E8F9),
@@ -1009,27 +1041,42 @@ fun NetflixStyleSubscriptionBanner(
                                 tint = EmeraldSuccess,
                                 modifier = Modifier.size(14.dp)
                             )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(Color(0xFFDC2626))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text("85% OFF", fontSize = 7.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "₹129",
+                        fontSize = 10.sp,
+                        color = Color(0xFF94A3B8),
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                    )
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            text = "₹9",
-                            fontSize = 18.sp,
+                            text = "₹19",
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = if (isHi) "/माह" else "/Mo",
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF94A3B8)
+                            color = Color(0xFFCBD5E1)
                         )
                     }
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = if (isHi) "30 दिन अनलिमिटेड" else "30 Days All Exams",
+                        text = if (isHi) "30 दिन • सभी टेस्ट" else "30 Days All Exams",
                         fontSize = 9.sp,
                         color = Color(0xFFE2E8F0),
                         maxLines = 1,
@@ -1037,22 +1084,22 @@ fun NetflixStyleSubscriptionBanner(
                     )
                 }
 
-                // Plan 2: ₹99 / Year (1 Year = 365 Days)
+                // Plan 2: ₹199 / Year (MRP ₹1,329 — 85% New Year Discount) ★ BESTSELLER
                 val isYearlyActive = isSubscriptionActive && activePlanCode == "YEARLY_99"
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .weight(1.06f)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
-                            if (isYearlyActive) Color(0xFF064E3B) else Color(0xFF1E293B)
+                            if (isYearlyActive) Color(0xFF064E3B) else Color(0xFF1F2D46)
                         )
                         .border(
-                            width = 1.5.dp,
+                            width = 2.dp,
                             color = if (isYearlyActive) EmeraldSuccess else EdTechProColors.WarmGold,
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .clickable { onSubscribeYearly99() }
-                        .padding(9.dp)
+                        .padding(10.dp)
                         .testTag("subscribe_yearly_99_btn")
                 ) {
                     Row(
@@ -1061,7 +1108,7 @@ fun NetflixStyleSubscriptionBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isHi) "1 साल ★" else "YEARLY ★",
+                            text = if (isHi) "वार्षिक ★" else "YEARLY ★",
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = EdTechProColors.WarmGold,
@@ -1074,17 +1121,32 @@ fun NetflixStyleSubscriptionBanner(
                                 tint = EmeraldSuccess,
                                 modifier = Modifier.size(14.dp)
                             )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(EdTechProColors.WarmGold)
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text("85% OFF", fontSize = 7.5.sp, fontWeight = FontWeight.ExtraBold, color = Navy900)
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "₹1,329",
+                        fontSize = 10.sp,
+                        color = Color(0xFF94A3B8),
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                    )
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            text = "₹99",
-                            fontSize = 18.sp,
+                            text = "₹199",
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = EdTechProColors.ChampagneGold
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = if (isHi) "/वर्ष" else "/Yr",
                             fontSize = 9.5.sp,
@@ -1094,34 +1156,35 @@ fun NetflixStyleSubscriptionBanner(
                     }
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = if (isHi) "365 दिन अनलिमिटेड" else "365 Days All Exams",
+                        text = if (isHi) "365 दिन • बेस्ट वैल्यू" else "365 Days • Best Value",
                         fontSize = 9.sp,
-                        color = Color(0xFFE2E8F0),
+                        fontWeight = FontWeight.Bold,
+                        color = EdTechProColors.ChampagneGold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                // Plan 3: ₹399 / Lifetime (Unlimited All-Exam Access)
+                // Plan 3: ₹399 / Lifetime (MRP ₹2,660 — 85% New Year Discount)
                 val isLifetimeActive = isSubscriptionActive && activePlanCode == "LIFETIME_399"
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             if (isLifetimeActive) Color(0xFF064E3B) else Color(0xFF172554)
                         )
                         .border(
                             width = 1.5.dp,
                             color = if (isLifetimeActive) EmeraldSuccess else Color(0xFFA855F7),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(14.dp)
                         )
                         .clickable {
                             val cb = onSubscribeLifetime399
                                 ?: SubscriptionPassStateBridge.onSubscribeLifetime399Callback
                             cb?.invoke() ?: onSubscribeYearly99()
                         }
-                        .padding(9.dp)
+                        .padding(10.dp)
                         .testTag("subscribe_lifetime_399_btn")
                 ) {
                     Row(
@@ -1130,7 +1193,7 @@ fun NetflixStyleSubscriptionBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isHi) "लाइफटाइम" else "LIFETIME",
+                            text = if (isHi) "आजीवन" else "LIFETIME",
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFFD8B4FE),
@@ -1143,19 +1206,34 @@ fun NetflixStyleSubscriptionBanner(
                                 tint = EmeraldSuccess,
                                 modifier = Modifier.size(14.dp)
                             )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(Color(0xFF7C3AED))
+                                    .padding(horizontal = 4.dp, vertical = 1.dp)
+                            ) {
+                                Text("85% OFF", fontSize = 7.5.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "₹2,660",
+                        fontSize = 10.sp,
+                        color = Color(0xFF94A3B8),
+                        textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                    )
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = "₹399",
-                            fontSize = 18.sp,
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White
                         )
-                        Spacer(modifier = Modifier.width(3.dp))
+                        Spacer(modifier = Modifier.width(2.dp))
                         Text(
-                            text = if (isHi) "/आजीवन" else "/Life",
+                            text = if (isHi) "/एक बार" else "/Life",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFCBD5E1)
@@ -1163,7 +1241,7 @@ fun NetflixStyleSubscriptionBanner(
                     }
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = if (isHi) "आजीवन सभी टेस्ट" else "Lifetime Unlimited",
+                        text = if (isHi) "सभी अपडेट्स सहित" else "Lifetime Unlimited",
                         fontSize = 9.sp,
                         color = Color(0xFFE2E8F0),
                         maxLines = 1,

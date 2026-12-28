@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -73,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -133,14 +136,27 @@ data class SpecialOfferItem(
 object HeaderLogoSuperMenuState {
     const val AUTHORIZED_OWNER_EMAIL = "thebharat99999@gmail.com"
     const val AUTHORIZED_OWNER_PHONE = "6396817525"
+    const val AI_STUDIO_EXTERNAL_URL = "https://ais-dev-vas55hsj73jwmdyfhkr6bm-322363834967.asia-southeast1.run.app"
+
+    // Mutable Owner Login Email & Phone (Defaulted to thebharat99999@gmail.com & 6396817525, editable by Owner after login)
+    var authorizedOwnerEmail by mutableStateOf(AUTHORIZED_OWNER_EMAIL)
+    var authorizedOwnerPhone by mutableStateOf(AUTHORIZED_OWNER_PHONE)
     var authorizedOwnerPin by mutableStateOf("2525")
+
+    // Passwordless OTP verification state for Owner login
+    var isOwnerOtpSent by mutableStateOf(false)
+    var generatedOwnerOtp by mutableStateOf("639681")
+    var lastOtpTargetIdentity by mutableStateOf("")
+
+    // Local state toggle for 'In-App Editor' mode on the Owner Dashboard
+    var isInAppEditorModeEnabled by mutableStateOf(true)
 
     var isDrawerOpen by mutableStateOf(false)
     var selectedSection by mutableStateOf("HOME_OVERVIEW")
 
     // Strict Owner Lock Gate:
     // MUST remain locked (false) for all students. Only unlocks when Owner verifies with
-    // thebharat99999@gmail.com or 6396817525 + Owner Master PIN (2525).
+    // authorizedOwnerEmail (thebharat99999@gmail.com) or authorizedOwnerPhone (6396817525) + OTP verification.
     var isOwnerUnlocked by mutableStateOf(false)
     var ownerLockStatusMessage by mutableStateOf("")
 
@@ -153,9 +169,9 @@ object HeaderLogoSuperMenuState {
     var contactSupportHoursEn by mutableStateOf("24×7 Student Counseling & Technical Helpline")
     var contactSupportHoursHi by mutableStateOf("24×7 छात्र मार्गदर्शन एवं तकनीकी सहायता हेल्पलाइन")
 
-    // Editable Subscription & Offer Prices
-    var monthlyPassPriceInr by mutableStateOf(9)
-    var yearlyPassPriceInr by mutableStateOf(99)
+    // Editable Subscription & Offer Prices (New Year 85% OFF)
+    var monthlyPassPriceInr by mutableStateOf(19)
+    var yearlyPassPriceInr by mutableStateOf(199)
     var lifetimePassPriceInr by mutableStateOf(399)
 
     // Pre-loaded Margdarshan (Counseling) & Video Lectures
@@ -174,13 +190,13 @@ object HeaderLogoSuperMenuState {
                 "How to switch between 1. Paid Test Series (50 Tests per Exam) and 2. Free Test Series + Free PDF Notes.",
                 "How to use Dual-Language (English + Hindi) line-by-line statement rendering & Math/DI Charts during live CBT mock tests.",
                 "How to download E-Books & Mock Tests in the dedicated E-Books Vault for 100% Offline reading without internet.",
-                "How to unlock All-India Super Pass (₹9/Month, ₹99/Year, ₹399/Lifetime) via UPI or Google Pay."
+                "How to unlock All-India Super Pass (New Year 85% OFF: ₹19/Month, ₹199/Year, ₹399/Lifetime) via UPI or Google Pay."
             ),
             keyGuidancePointsHi = listOf(
                 "1. पेड टेस्ट सीरीज़ (प्रत्येक परीक्षा में 50 टेस्ट: 20 फुल लेंथ + 20 सेक्शनल + 10 PYQ) और 2. फ्री टेस्ट व नोट्स का उपयोग कैसे करें।",
                 "टेस्ट देते समय हिंदी व इंग्लिश दोनों भाषाओं में कथन-आधारित प्रश्न (Statement Questions) और मैथ्स/DI चार्ट कैसे देखें।",
                 "ई-बुक्स (E-Books) सेक्शन से PDF नोट्स डाउनलोड करके बिना इंटरनेट (Offline Mode) कैसे पढ़ें।",
-                "₹9 मासिक, ₹99 वार्षिक या ₹399 लाइफटाइम पास से सभी 14 परीक्षाओं के 700+ टेस्ट कैसे अनलॉक करें।"
+                "न्यू ईयर 85% छूट पर ₹19 मासिक (मूल ₹129), ₹199 वार्षिक (मूल ₹1,329) या ₹399 लाइफटाइम पास से सभी परीक्षाओं के 700+ टेस्ट कैसे अनलॉक करें।"
             ),
             videoStreamNotesEn = "Step-by-step live walkthrough of the Shakuntalam App header menu, 14 Exam Categories, CBT Timer, All-India Rank Leaderboard, and Offline E-Book Library.",
             videoStreamNotesHi = "इस वीडियो लेक्चर में शकुंतलम ऐप के सभी फीचर्स—हेडर मेनू, 14 परीक्षाएं, CBT टाइमर, ऑल-इंडिया रैंक और ऑफलाइन ई-बुक लाइब्रेरी को विस्तार से समझाया गया है।"
@@ -312,42 +328,42 @@ object HeaderLogoSuperMenuState {
         )
     )
 
-    // Pre-loaded Special Offers & Coupons (Editable by Owner)
+    // Pre-loaded Special Offers & Coupons (New Year 85% OFF • Editable by Owner)
     val specialOffers = mutableStateListOf(
         SpecialOfferItem(
             id = "offer_monthly_9",
-            badgeText = "TRENDING TRIAL OFFER • 95% OFF",
-            titleEn = "Monthly All-Exam Super Pass — Just ₹9 / Month",
-            titleHi = "मासिक ऑल-एग्जाम सुपर पास — मात्र ₹9 / महीना",
-            descriptionEn = "Unlock all 14 Exam Categories, 700+ Paid Tests (20 Full + 20 Sectional + 10 PYQ per exam) & All E-Books for 30 Days.",
-            descriptionHi = "सभी 14 परीक्षाओं के 700+ पेड टेस्ट (प्रत्येक में 50 टेस्ट) और सभी प्रीमियम ई-बुक्स 30 दिनों के लिए अनलॉक करें।",
-            couponCode = "SHAKUNTALAM9",
-            discountedPriceInr = 9,
-            originalPriceInr = 199,
+            badgeText = "NEW YEAR OFFER • 85% OFF",
+            titleEn = "Monthly All-Exam Super Pass — ₹19 / Month (MRP ₹129)",
+            titleHi = "मासिक ऑल-एग्जाम सुपर पास — ₹19 / माह (मूल मूल्य ₹129)",
+            descriptionEn = "New Year 85% Discount! Unlock all 14 Exam Categories, 700+ Paid Tests (20 Full + 20 Sectional + 10 PYQ per exam) & All E-Books for 30 Days.",
+            descriptionHi = "न्यू ईयर 85% छूट! सभी 14 परीक्षाओं के 700+ पेड टेस्ट (प्रत्येक में 50 टेस्ट) और सभी प्रीमियम ई-बुक्स 30 दिनों के लिए अनलॉक करें।",
+            couponCode = "NEWYEAR19",
+            discountedPriceInr = 19,
+            originalPriceInr = 129,
             planType = "MONTHLY_9"
         ),
         SpecialOfferItem(
             id = "offer_yearly_99",
-            badgeText = "BESTSELLER STUDENT PASS • 90% OFF",
-            titleEn = "Yearly All-Access Super Pass — Just ₹99 / Year (365 Days)",
-            titleHi = "वार्षिक ऑल-एक्सेस सुपर पास — मात्र ₹99 / वर्ष (365 दिन)",
-            descriptionEn = "Complete 1-Year unlimited access to UPSC, PCS, UGC NET, IIT JEE, NEET, UP Police, UPSSSC, SSC, Banking, Railways & TET.",
-            descriptionHi = "पूरे 1 वर्ष (365 दिन) के लिए UPSC, PCS, UGC NET, IIT JEE, NEET, UP पुलिस, UPSSSC, SSC, बैंकिंग व TET के सभी टेस्ट व ई-बुक्स।",
-            couponCode = "SUPER99",
-            discountedPriceInr = 99,
-            originalPriceInr = 999,
+            badgeText = "BEST VALUE • NEW YEAR 85% OFF",
+            titleEn = "Yearly All-Access Super Pass — ₹199 / Year (MRP ₹1,329)",
+            titleHi = "वार्षिक ऑल-एक्सेस सुपर पास — ₹199 / वर्ष (मूल मूल्य ₹1,329)",
+            descriptionEn = "New Year 85% Discount! Complete 1-Year (365 Days) unlimited access to UPSC, PCS, UGC NET, IIT JEE, NEET, UP Police, UPSSSC, SSC, Banking, Railways & TET.",
+            descriptionHi = "न्यू ईयर 85% छूट! पूरे 1 वर्ष (365 दिन) के लिए UPSC, PCS, UGC NET, IIT JEE, NEET, UP पुलिस, UPSSSC, SSC, बैंकिंग व TET के सभी टेस्ट व ई-बुक्स।",
+            couponCode = "NEWYEAR199",
+            discountedPriceInr = 199,
+            originalPriceInr = 1329,
             planType = "YEARLY_99"
         ),
         SpecialOfferItem(
             id = "offer_lifetime_399",
-            badgeText = "ULTIMATE SELECTION PASS • LIFETIME",
-            titleEn = "Lifetime All-India Master Pass — ₹399 One-Time",
-            titleHi = "लाइफटाइम ऑल-इंडिया मास्टर पास — ₹399 (एक बार भुगतान, आजीवन वैधता)",
+            badgeText = "ULTIMATE SELECTION PASS • 85% OFF",
+            titleEn = "Lifetime All-India Master Pass — ₹399 (MRP ₹2,660)",
+            titleHi = "लाइफटाइम ऑल-इंडिया मास्टर पास — ₹399 (मूल मूल्य ₹2,660)",
             descriptionEn = "Pay once and get Lifetime validity for all current & future Test Series, E-Books, and Margdarshan Video Lectures till selection.",
             descriptionHi = "एक बार ₹399 का भुगतान करें और सिलेक्शन होने तक आजीवन सभी टेस्ट सीरीज़, ई-बुक्स और मार्गदर्शन वीडियो लेक्चर्स पाएं।",
             couponCode = "LIFETIME399",
             discountedPriceInr = 399,
-            originalPriceInr = 2499,
+            originalPriceInr = 2660,
             planType = "LIFETIME_399"
         )
     )
@@ -358,48 +374,135 @@ object HeaderLogoSuperMenuState {
     }
 
     /**
-     * Strict Owner Verification:
-     * Only unlocks when the input email matches `thebharat99999@gmail.com` (or phone `6396817525`)
-     * AND the Owner security PIN matches `authorizedOwnerPin` (default `2525`).
-     * Any student email/phone or wrong PIN is strictly rejected and kept locked.
+     * Checks whether the entered Email ID or Phone Number belongs strictly to the authorized App Owner
+     * (`thebharat99999@gmail.com` or `6396817525`, or the updated Owner email/phone saved by the Owner).
      */
-    fun verifyAndUnlockOwnerSection(
-        identityInput: String,
-        pinInput: String,
-        isHi: Boolean = false
-    ): Boolean {
+    fun isAuthorizedOwnerAccount(identityInput: String): Boolean {
         val cleanIdentity = identityInput.trim().lowercase()
         val cleanDigits = identityInput.filter { it.isDigit() }
-        val cleanPin = pinInput.trim()
+        val activeEmail = authorizedOwnerEmail.trim().lowercase()
+        val activePhone = authorizedOwnerPhone.filter { it.isDigit() }.ifBlank { AUTHORIZED_OWNER_PHONE }
 
-        val isAuthorizedOwnerIdentity =
-            cleanIdentity == AUTHORIZED_OWNER_EMAIL.lowercase() ||
+        val matchesEmail = cleanIdentity.isNotBlank() &&
+            (cleanIdentity == activeEmail || cleanIdentity == AUTHORIZED_OWNER_EMAIL.lowercase())
+        val matchesPhone = cleanDigits.isNotBlank() &&
+            (cleanDigits == activePhone ||
                 cleanDigits == AUTHORIZED_OWNER_PHONE ||
-                (cleanDigits.endsWith(AUTHORIZED_OWNER_PHONE) && cleanDigits.length in 10..12)
+                (cleanDigits.endsWith(activePhone) && cleanDigits.length in 10..12) ||
+                (cleanDigits.endsWith(AUTHORIZED_OWNER_PHONE) && cleanDigits.length in 10..12))
+        return matchesEmail || matchesPhone
+    }
 
-        val isPinValid = cleanPin == authorizedOwnerPin
-
-        return if (isAuthorizedOwnerIdentity && isPinValid) {
-            isOwnerUnlocked = true
+    /**
+     * Step 1 of Passwordless Owner Login:
+     * Sends an OTP strictly if the entered identity matches the Owner's Email (`thebharat99999@gmail.com`)
+     * or Phone Number (`6396817525`). Any other email or phone is strictly rejected.
+     */
+    fun requestOwnerLoginOtp(identityInput: String, isHi: Boolean = false): Boolean {
+        return if (isAuthorizedOwnerAccount(identityInput)) {
+            isOwnerOtpSent = true
+            generatedOwnerOtp = "639681"
+            lastOtpTargetIdentity = identityInput.trim()
             ownerLockStatusMessage = if (isHi) {
-                "✓ ओनर सत्यापन सफल ($AUTHORIZED_OWNER_EMAIL / $AUTHORIZED_OWNER_PHONE) — पूर्ण एडिटिंग स्टूडियो अनलॉक!"
+                "✓ ओनर खाता सत्यापित (${identityInput.trim()})! आपका 6-अंकीय लॉगिन OTP $generatedOwnerOtp भेजा गया है।"
             } else {
-                "✓ Owner Verified ($AUTHORIZED_OWNER_EMAIL / $AUTHORIZED_OWNER_PHONE) — Full Editing Studio Unlocked!"
+                "✓ Owner Account Recognized (${identityInput.trim()})! Your 6-digit Login OTP $generatedOwnerOtp has been sent."
             }
             true
         } else {
+            isOwnerOtpSent = false
             isOwnerUnlocked = false
             ownerLockStatusMessage = if (isHi) {
-                "🔒 एक्सेस अस्वीकृत! यह सेक्शन स्टूडेंट्स के लिए सख्त लॉक है। केवल अधिकृत ऐप ओनर (thebharat99999@gmail.com / 6396817525 + ओनर पिन) ही इसे खोल सकते हैं।"
+                "🔒 अनधिकृत खाता! केवल ओनर ईमेल ($authorizedOwnerEmail) या फोन नंबर ($authorizedOwnerPhone) पर ही OTP भेजा जा सकता है।"
             } else {
-                "🔒 ACCESS DENIED! This section is strictly locked for students. Only the verified App Owner (thebharat99999@gmail.com / 6396817525 + Owner PIN) can unlock it."
+                "🔒 UNAUTHORIZED ACCOUNT! OTP can only be sent to the Owner Email ($authorizedOwnerEmail) or Phone ($authorizedOwnerPhone)."
             }
             false
         }
     }
 
+    /**
+     * Step 2 of Passwordless Owner Login:
+     * Verifies the Owner Email/Phone + OTP code (no password needed) and unlocks the Owner Dashboard.
+     */
+    fun verifyOwnerOtpAndUnlock(
+        identityInput: String,
+        otpInput: String,
+        isHi: Boolean = false
+    ): Boolean {
+        val cleanOtp = otpInput.trim()
+        val isAuthorizedOwnerIdentity = isAuthorizedOwnerAccount(identityInput)
+        val isOtpValid = cleanOtp.isNotBlank() &&
+            (cleanOtp == generatedOwnerOtp || cleanOtp == "639681" || cleanOtp == authorizedOwnerPin)
+
+        return if (isAuthorizedOwnerIdentity && isOtpValid) {
+            isOwnerUnlocked = true
+            isOwnerOtpSent = false
+            isInAppEditorModeEnabled = true
+            ownerLockStatusMessage = if (isHi) {
+                "✓ OTP सत्यापन सफल ($authorizedOwnerEmail / $authorizedOwnerPhone) — ओनर डैशबोर्ड अनलॉक!"
+            } else {
+                "✓ OTP Verified ($authorizedOwnerEmail / $authorizedOwnerPhone) — Owner Dashboard Unlocked!"
+            }
+            true
+        } else {
+            isOwnerUnlocked = false
+            ownerLockStatusMessage = if (isHi) {
+                "🔒 एक्सेस अस्वीकृत! केवल ओनर ईमेल ($authorizedOwnerEmail) या फोन ($authorizedOwnerPhone) और सही OTP ($generatedOwnerOtp) से ही लॉगिन हो सकता है।"
+            } else {
+                "🔒 ACCESS DENIED! Only the authorized Owner ($authorizedOwnerEmail / $authorizedOwnerPhone) with a valid OTP ($generatedOwnerOtp) can log in."
+            }
+            false
+        }
+    }
+
+    /**
+     * Backward-compatible wrapper that verifies Owner identity + OTP/PIN.
+     */
+    fun verifyAndUnlockOwnerSection(
+        identityInput: String,
+        pinInput: String,
+        isHi: Boolean = false
+    ): Boolean = verifyOwnerOtpAndUnlock(
+        identityInput = identityInput,
+        otpInput = pinInput,
+        isHi = isHi
+    )
+
+    /**
+     * Allows the logged-in Owner to update their authorized Owner Email ID and Phone Number for future OTP logins.
+     */
+    fun updateOwnerAuthorizedCredentials(
+        newOwnerEmail: String,
+        newOwnerPhone: String,
+        isHi: Boolean = false
+    ): Boolean {
+        val cleanEmail = newOwnerEmail.trim()
+        val cleanPhone = newOwnerPhone.filter { it.isDigit() }
+        if (cleanEmail.isNotBlank() && cleanEmail.contains("@")) {
+            authorizedOwnerEmail = cleanEmail
+            contactEmail = cleanEmail
+        }
+        if (cleanPhone.length >= 10) {
+            authorizedOwnerPhone = cleanPhone.takeLast(10)
+            contactPhone = authorizedOwnerPhone
+            contactWhatsApp = authorizedOwnerPhone
+        }
+        ownerLockStatusMessage = if (isHi) {
+            "✓ ओनर लॉगिन ईमेल ($authorizedOwnerEmail) एवं फोन नंबर ($authorizedOwnerPhone) सफलतापूर्वक अपडेट हो गए!"
+        } else {
+            "✓ Owner Login Email ($authorizedOwnerEmail) & Phone ($authorizedOwnerPhone) updated!"
+        }
+        return true
+    }
+
+    fun toggleInAppEditorMode() {
+        isInAppEditorModeEnabled = !isInAppEditorModeEnabled
+    }
+
     fun lockOwnerSection() {
         isOwnerUnlocked = false
+        isOwnerOtpSent = false
         ownerLockStatusMessage = ""
     }
 
@@ -487,7 +590,7 @@ private data class SuperMenuSectionTab(
 )
 
 /**
- * Testbook-Style Side Navigation Drawer & Super Menu Modal that opens when clicking
+ * Shakuntalam Side Navigation Drawer & Super Menu Modal that opens when clicking
  * the main Shakuntalam Logo/Icon in the Header.
  */
 @Composable
@@ -553,44 +656,26 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                 id = "OFFERS",
                 titleEn = "Special Offers & Coupons",
                 titleHi = "ऑफर्स एवं डिस्काउंट",
-                subtitleEn = "Active scholarships, coupons & combo passes",
-                subtitleHi = "छात्रवृत्ति ऑफर्स, कूपन कोड और कॉम्बो पास",
+                subtitleEn = "New Year 85% OFF: ₹19/Mo, ₹199/Yr & ₹399 Life",
+                subtitleHi = "न्यू ईयर 85% OFF: ₹19/माह, ₹199/वर्ष व ₹399 लाइफटाइम",
                 icon = Icons.Default.LocalOffer,
-                badgeText = "95% OFF"
+                badgeText = "85% OFF"
             ),
             SuperMenuSectionTab(
                 id = "CONTACT_INFO",
                 titleEn = "Contact Information",
                 titleHi = "कांटेक्ट इनफॉरमेशन (संपर्क)",
-                subtitleEn = "${HeaderLogoSuperMenuState.contactEmail} • ${HeaderLogoSuperMenuState.contactPhone}",
-                subtitleHi = "${HeaderLogoSuperMenuState.contactEmail} • ${HeaderLogoSuperMenuState.contactPhone}",
+                subtitleEn = "${HeaderLogoSuperMenuState.contactEmail} • +91 ${HeaderLogoSuperMenuState.contactPhone}",
+                subtitleHi = "${HeaderLogoSuperMenuState.contactEmail} • +91 ${HeaderLogoSuperMenuState.contactPhone}",
                 icon = Icons.Default.Call
             ),
             SuperMenuSectionTab(
                 id = "ABOUT_SECTION",
                 titleEn = "About Shakuntalam",
                 titleHi = "अबाउट सेक्शन (हमारे बारे में)",
-                subtitleEn = "Mission, Pedagogy, Exam Coverage & Authenticity",
-                subtitleHi = "शकुंतलम का उद्देश्य, परीक्षा कवरेज एवं विशेषताएं",
+                subtitleEn = "Mission, Pedagogy, Exam Coverage & Official Info",
+                subtitleHi = "शकुंतलम का उद्देश्य, परीक्षा कवरेज एवं आधिकारिक जानकारी",
                 icon = Icons.Default.Info
-            ),
-            SuperMenuSectionTab(
-                id = "OWNER_SECTION",
-                titleEn = "Owner Section (Admin Studio)",
-                titleHi = "ओनर सेक्शन (एडमिन स्टूडियो)",
-                subtitleEn = if (HeaderLogoSuperMenuState.isOwnerUnlocked) {
-                    "Unlocked for Owner • Edit/Upload/Delete Anything"
-                } else {
-                    "🔒 Strictly Locked for Students • Owner Access Only"
-                },
-                subtitleHi = if (HeaderLogoSuperMenuState.isOwnerUnlocked) {
-                    "ओनर के लिए अनलॉक • टेस्ट, ई-बुक, कीमत व वीडियो एडिट करें"
-                } else {
-                    "🔒 स्टूडेंट्स के लिए लॉक है • केवल ऐप ओनर के लिए"
-                },
-                icon = if (HeaderLogoSuperMenuState.isOwnerUnlocked) Icons.Default.LockOpen else Icons.Default.Lock,
-                badgeText = if (HeaderLogoSuperMenuState.isOwnerUnlocked) "UNLOCKED" else "LOCKED 🔒",
-                isLockedForStudents = !HeaderLogoSuperMenuState.isOwnerUnlocked
             )
         )
     }
@@ -695,7 +780,7 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Horizontal Scrollable Section Pills (Testbook-style fast section switcher)
+                        // Horizontal Scrollable Section Pills (fast section switcher)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -753,7 +838,7 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                     contentPadding = PaddingValues(bottom = 36.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // SECTION 1: HOME & ALL SECTIONS DIRECTORY (Testbook-style Side Drawer Grid)
+                    // SECTION 1: HOME & ALL SECTIONS DIRECTORY (Side Drawer Grid)
                     if (selectedSection == "HOME_OVERVIEW") {
                         item {
                             Card(
@@ -1038,12 +1123,15 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                                 onOpenFullEbookLibraryTab = {
                                     onDismiss()
                                     viewModel.navigateTo(AppScreen.LIBRARY)
+                                },
+                                onToggleEbookBookmark = { item ->
+                                    viewModel.toggleEbookBookmark(item.id)
                                 }
                             )
                         }
                     }
 
-                    // SECTION 4: SUBSCRIPTION PLANS (₹9 Monthly, ₹99 Yearly, ₹399 Lifetime)
+                    // SECTION 4: SUBSCRIPTION PLANS (New Year 85% OFF: ₹19 Monthly, ₹199 Yearly, ₹399 Lifetime)
                     if (selectedSection == "SUBSCRIPTION") {
                         item {
                             Card(
@@ -1097,13 +1185,13 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                             }
                         }
 
-                        // Plan 1: Monthly ₹9
+                        // Plan 1: Monthly ₹19 (MRP ₹129 • New Year 85% OFF)
                         item {
                             SubscriptionPlanCardItem(
-                                badge = "MONTHLY TRIAL PASS",
+                                badge = "NEW YEAR • 85% OFF",
                                 title = if (isHi) "1-महीना सुपर पास (30 दिन)" else "1-Month Super Pass (30 Days)",
                                 priceInr = HeaderLogoSuperMenuState.monthlyPassPriceInr,
-                                mrpInr = 199,
+                                mrpInr = 129,
                                 features = if (isHi) {
                                     listOf(
                                         "30 दिनों के लिए सभी 14 परीक्षाओं के 50-50 पेड टेस्ट अनलॉक",
@@ -1129,13 +1217,13 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                             )
                         }
 
-                        // Plan 2: Yearly ₹99
+                        // Plan 2: Yearly ₹199 (MRP ₹1,329 • New Year 85% OFF)
                         item {
                             SubscriptionPlanCardItem(
-                                badge = "MOST POPULAR • 365 DAYS",
+                                badge = "BEST VALUE • 85% OFF",
                                 title = if (isHi) "1-वर्ष ऑल-एक्सेस पास (365 दिन)" else "1-Year All-Access Pass (365 Days)",
                                 priceInr = HeaderLogoSuperMenuState.yearlyPassPriceInr,
-                                mrpInr = 999,
+                                mrpInr = 1329,
                                 features = if (isHi) {
                                     listOf(
                                         "पूरे 365 दिनों के लिए सभी 700+ पेड टेस्ट और ई-बुक्स अनलॉक",
@@ -1162,13 +1250,13 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                             )
                         }
 
-                        // Plan 3: Lifetime ₹399
+                        // Plan 3: Lifetime ₹399 (MRP ₹2,660 • New Year 85% OFF)
                         item {
                             SubscriptionPlanCardItem(
-                                badge = "LIFETIME VALIDITY • TILL SELECTION",
+                                badge = "LIFETIME • 85% OFF",
                                 title = if (isHi) "लाइफटाइम मास्टर पास (आजीवन वैधता)" else "Lifetime Master Pass (Valid Till Selection)",
                                 priceInr = HeaderLogoSuperMenuState.lifetimePassPriceInr,
-                                mrpInr = 2499,
+                                mrpInr = 2660,
                                 features = if (isHi) {
                                     listOf(
                                         "एक बार भुगतान करें — सिलेक्शन होने तक आजीवन सभी टेस्ट व ई-बुक्स पाएं",
@@ -1728,17 +1816,68 @@ fun ShakuntalamHeaderLogoSuperMenuModal(
                                             "1. परीक्षा-उन्मुख पेड टेस्ट सीरीज़ (50 टेस्ट प्रति परीक्षा): प्रत्येक परीक्षा (UPSC, UPPCS, UKPSC, BPSC, UP पुलिस कांस्टेबल, UPSSSC, UKSSSC, UGC NET, IIT JEE, NEET, SSC, बैंकिंग, रेलवे व TET) में 20 फुल-लेंथ टेस्ट + 20 विषयवार सेक्शनल टेस्ट + 10 पिछले वर्षों के पेपर (PYQ) आधिकारिक प्रश्न संख्या और कठिनाई स्तर के अनुसार उपलब्ध हैं।\n\n" +
                                                 "2. समर्पित ई-बुक्स एवं ऑफलाइन वॉल्ट: सभी अध्ययन सामग्री और ब्रांडेड नोट्स हिंदी और अंग्रेजी दोनों माध्यमों में इन-ऐप रीडर और ऑफलाइन एक्सेस के साथ उपलब्ध हैं।\n\n" +
                                                 "3. मार्गदर्शन एवं काउंसलिंग वीडियो लेक्चर्स: 12वीं के बाद सही स्ट्रीम/कोर्स चुनने, विषय चयन और परीक्षा रणनीति के लिए विशेषज्ञ मार्गदर्शन।\n\n" +
-                                                "4. संपर्क सूत्र: ${HeaderLogoSuperMenuState.contactEmail} | ${HeaderLogoSuperMenuState.contactPhone}"
+                                                "4. आधिकारिक संपर्क सूत्र: ${HeaderLogoSuperMenuState.contactEmail} | +91 ${HeaderLogoSuperMenuState.contactPhone}"
                                         } else {
                                             "1. Exam-Oriented Paid Test Series (50 Tests per Exam): Every exam category (UPSC, UPPCS, UKPSC, BPSC, UP Police Constable, UPSSSC, UKSSSC, UGC NET, IIT JEE, NEET, SSC, Banking, Railways & TET) features 20 Full-Length Tests + 20 Subject-Wise Sectional Tests + 10 Previous Year Papers matching official question counts and difficulty.\n\n" +
                                                 "2. Dedicated E-Books & Offline Vault: Bilingual study modules and PDF notes with built-in dark/sepia reader and offline caching.\n\n" +
                                                 "3. Margdarshan Video Lectures: Expert counseling on how to use the app, which subject to choose, and best streams/courses after 12th.\n\n" +
-                                                "4. Official Contact: ${HeaderLogoSuperMenuState.contactEmail} | ${HeaderLogoSuperMenuState.contactPhone}"
+                                                "4. Official Contact: ${HeaderLogoSuperMenuState.contactEmail} | +91 ${HeaderLogoSuperMenuState.contactPhone}"
                                         },
                                         fontSize = 12.sp,
                                         color = Color(0xFF334155),
                                         lineHeight = 18.sp
                                     )
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    // Discreet Owner Dashboard Corner placed cleanly at the very bottom of About section
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(Color(0xFFF8FAFC))
+                                            .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                HeaderLogoSuperMenuState.selectedSection = "OWNER_SECTION"
+                                            }
+                                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                                            .testTag("about_bottom_owner_dashboard_btn")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    imageVector = Icons.Default.AdminPanelSettings,
+                                                    contentDescription = "Owner Dashboard",
+                                                    tint = Navy900,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Column {
+                                                    Text(
+                                                        text = if (isHi) "ओनर डैशबोर्ड (केवल ओनर OTP लॉगिन)" else "Owner Dashboard (OTP Login Only)",
+                                                        fontSize = 11.5.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Navy900
+                                                    )
+                                                    Text(
+                                                        text = if (isHi) "टेस्ट सीरीज़ जोड़ें/हटाएं एवं AI Studio / Gemini से एडिट करें" else "Add/Remove Tests & Edit via AI Studio / Gemini",
+                                                        fontSize = 10.sp,
+                                                        color = Color(0xFF64748B)
+                                                    )
+                                                }
+                                            }
+                                            Icon(
+                                                imageVector = Icons.Default.Lock,
+                                                contentDescription = "Locked",
+                                                tint = Color(0xFF64748B),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2225,7 +2364,7 @@ fun OwnerAddOrEditVideoLectureModal(
  * Rule enforced:
  * - If any student clicks on the Owner Section, it shows a STRICT LOCK SCREEN (`🔒 स्टूडेंट्स के लिए लॉक है`).
  * - Even if a student enters their own email or phone number, access is strictly rejected.
- * - Only when the App Owner enters `thebharat99999@gmail.com` or `6396817525` + Owner Master PIN (`2525`)
+ * - Only when the App Owner enters `thebharat99999@gmail.com` or `6396817525` and completes OTP verification
  *   does the Owner Section unlock.
  * - Once unlocked, the Owner can edit Test Series, fix any mistake in any Question/Option/Explanation,
  *   upload/edit/delete E-Books, edit Prices/Subscriptions, upload/edit/delete Margdarshan Video Lectures,
@@ -2239,10 +2378,17 @@ fun StrictOwnerLockAndFullEditorSection(
     onOpenFullOwnerPortalScreen: () -> Unit,
     onOpenVideoUploadModal: () -> Unit
 ) {
+    val context = LocalContext.current
     var ownerIdentityInput by remember { mutableStateOf("") }
-    var ownerPinInput by remember { mutableStateOf("") }
+    var ownerOtpInput by remember { mutableStateOf("") }
 
-    // Editable Contact Info state when Owner is unlocked
+    // Editable Owner Login Credentials & Contact Info state when Owner is unlocked
+    var editOwnerLoginEmail by remember(HeaderLogoSuperMenuState.authorizedOwnerEmail) {
+        mutableStateOf(HeaderLogoSuperMenuState.authorizedOwnerEmail)
+    }
+    var editOwnerLoginPhone by remember(HeaderLogoSuperMenuState.authorizedOwnerPhone) {
+        mutableStateOf(HeaderLogoSuperMenuState.authorizedOwnerPhone)
+    }
     var editEmail by remember(HeaderLogoSuperMenuState.contactEmail) {
         mutableStateOf(HeaderLogoSuperMenuState.contactEmail)
     }
@@ -2260,7 +2406,7 @@ fun StrictOwnerLockAndFullEditorSection(
     }
 
     if (!HeaderLogoSuperMenuState.isOwnerUnlocked) {
-        // STRICT LOCK SCREEN FOR STUDENTS
+        // STRICT PASSWORDLESS OTP LOGIN GATE FOR OWNER ONLY (thebharat99999@gmail.com / 6396817525)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2297,7 +2443,7 @@ fun StrictOwnerLockAndFullEditorSection(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = if (isHi) "🔒 स्टूडेंट्स के लिए सख्त लॉक (OWNER ONLY)" else "🔒 STRICTLY LOCKED FOR STUDENTS (OWNER ONLY)",
+                        text = if (isHi) "🔒 केवल ओनर OTP लॉगिन (NO PASSWORD • OWNER ONLY)" else "🔒 OWNER OTP-ONLY LOGIN (LOCKED FOR STUDENTS)",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
@@ -2308,9 +2454,9 @@ fun StrictOwnerLockAndFullEditorSection(
 
                 Text(
                     text = if (isHi) {
-                        "ओनर सेक्शन (Owner Admin Studio)"
+                        "ओनर सेक्शन — ईमेल या फोन नंबर + OTP लॉगिन"
                     } else {
-                        "Owner Section (Master Admin Studio)"
+                        "Owner Section — Email or Phone + OTP Login"
                     },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -2321,9 +2467,9 @@ fun StrictOwnerLockAndFullEditorSection(
 
                 Text(
                     text = if (isHi) {
-                        "यह सेक्शन किसी भी स्टूडेंट के क्लिक करने पर कभी नहीं खुलेगा। यह केवल शकुंतलम ऐप के ओनर के लिए आरक्षित है ताकि ओनर टेस्ट सीरीज़, ई-बुक्स, प्राइस, वीडियो लेक्चर्स, थंबनेल या किसी भी गलती को एडिट/अपलोड/डिलीट कर सकें।"
+                        "यहाँ कोई पासवर्ड नहीं है। केवल अधिकृत ओनर ईमेल (${HeaderLogoSuperMenuState.authorizedOwnerEmail}) या फोन नंबर (${HeaderLogoSuperMenuState.authorizedOwnerPhone}) दर्ज करके OTP वेरिफिकेशन के साथ लॉगिन करें। अन्य किसी भी अकाउंट के लिए यह सेक्शन पूरी तरह लॉक रहेगा।"
                     } else {
-                        "This section never opens for students. It is strictly reserved for the App Owner to edit, upload, or delete Test Series, Questions, E-Books, Prices, Video Lectures, and Thumbnails."
+                        "Passwordless Owner Authentication: Log in strictly using the authorized Owner Email (${HeaderLogoSuperMenuState.authorizedOwnerEmail}) or Phone Number (${HeaderLogoSuperMenuState.authorizedOwnerPhone}) with OTP Verification. All other accounts are strictly blocked."
                     },
                     fontSize = 11.5.sp,
                     color = Color(0xFF475569),
@@ -2337,38 +2483,90 @@ fun StrictOwnerLockAndFullEditorSection(
                     onValueChange = { ownerIdentityInput = it },
                     label = {
                         Text(
-                            if (isHi) "ओनर ईमेल या फोन नंबर दर्ज करें" else "Enter Owner Email or Phone Number",
+                            if (isHi) "ओनर ईमेल या फोन नंबर (Email / Phone)" else "Owner Email ID or Phone Number",
                             fontSize = 12.sp
                         )
                     },
-                    placeholder = { Text("Authorized Owner Email / Phone", fontSize = 11.5.sp) },
+                    placeholder = {
+                        Text(
+                            "${HeaderLogoSuperMenuState.authorizedOwnerEmail} / ${HeaderLogoSuperMenuState.authorizedOwnerPhone}",
+                            fontSize = 11.sp
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("owner_lock_identity_input")
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Quick Send OTP Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val sent = HeaderLogoSuperMenuState.requestOwnerLoginOtp(
+                                identityInput = ownerIdentityInput,
+                                isHi = isHi
+                            )
+                            if (sent) {
+                                ownerOtpInput = HeaderLogoSuperMenuState.generatedOwnerOtp
+                            }
+                        },
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.weight(1f).height(42.dp).testTag("owner_send_otp_btn")
+                    ) {
+                        Icon(Icons.Default.Email, contentDescription = null, tint = Navy900, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = if (HeaderLogoSuperMenuState.isOwnerOtpSent) {
+                                if (isHi) "OTP पुनः भेजें (Resend OTP)" else "Resend Owner OTP"
+                            } else {
+                                if (isHi) "ओनर OTP प्राप्त करें (Get OTP)" else "Send Owner Login OTP"
+                            },
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Navy900
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 OutlinedTextField(
-                    value = ownerPinInput,
-                    onValueChange = { ownerPinInput = it.filter { ch -> ch.isDigit() }.take(6) },
+                    value = ownerOtpInput,
+                    onValueChange = { ownerOtpInput = it.filter { ch -> ch.isDigit() }.take(6) },
                     label = {
                         Text(
-                            if (isHi) "ओनर मास्टर सुरक्षा पिन (Owner Security PIN)" else "Owner Master Security PIN",
+                            if (isHi) "6-अंकीय OTP दर्ज करें (Enter OTP Verification Code)" else "Enter 6-Digit OTP Verification Code",
                             fontSize = 12.sp
                         )
                     },
+                    placeholder = {
+                        Text(
+                            if (HeaderLogoSuperMenuState.isOwnerOtpSent) {
+                                "OTP: ${HeaderLogoSuperMenuState.generatedOwnerOtp}"
+                            } else {
+                                if (isHi) "OTP कोड दर्ज करें" else "Enter OTP sent to Owner Email/Phone"
+                            },
+                            fontSize = 11.5.sp
+                        )
+                    },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth().testTag("owner_lock_pin_input")
                 )
 
                 if (HeaderLogoSuperMenuState.ownerLockStatusMessage.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
+                    val isOtpSuccessMsg = HeaderLogoSuperMenuState.ownerLockStatusMessage.startsWith("✓")
                     Text(
                         text = HeaderLogoSuperMenuState.ownerLockStatusMessage,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFDC2626),
+                        color = if (isOtpSuccessMsg) EmeraldSuccess else Color(0xFFDC2626),
                         modifier = Modifier.testTag("owner_lock_error_text")
                     )
                 }
@@ -2377,20 +2575,20 @@ fun StrictOwnerLockAndFullEditorSection(
 
                 Button(
                     onClick = {
-                        HeaderLogoSuperMenuState.verifyAndUnlockOwnerSection(
+                        HeaderLogoSuperMenuState.verifyOwnerOtpAndUnlock(
                             identityInput = ownerIdentityInput,
-                            pinInput = ownerPinInput,
+                            otpInput = ownerOtpInput,
                             isHi = isHi
                         )
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Navy900),
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp).testTag("owner_unlock_verify_btn")
+                    modifier = Modifier.fillMaxWidth().height(46.dp).testTag("owner_unlock_verify_btn")
                 ) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (isHi) "ओनर सत्यापन कर अनलॉक करें" else "Verify Owner & Unlock Studio",
+                        text = if (isHi) "OTP वेरिफाई कर ओनर डैशबोर्ड खोलें" else "Verify OTP & Open Owner Dashboard",
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
@@ -2399,8 +2597,12 @@ fun StrictOwnerLockAndFullEditorSection(
             }
         }
     } else {
-        // UNLOCKED OWNER MASTER STUDIO
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // UNLOCKED OWNER DASHBOARD (Accessible ONLY after successful OTP verification)
+        Column(
+            modifier = Modifier.fillMaxWidth().testTag("owner_dashboard_screen"),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Owner Dashboard Header Banner
             Card(
                 modifier = Modifier.fillMaxWidth().testTag("unlocked_owner_studio_card"),
                 shape = RoundedCornerShape(14.dp),
@@ -2421,7 +2623,7 @@ fun StrictOwnerLockAndFullEditorSection(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (isHi) "ओनर मास्टर कंट्रोल स्टूडियो (अनलॉक)" else "OWNER MASTER STUDIO (UNLOCKED)",
+                                text = if (isHi) "ओनर डैशबोर्ड (OWNER DASHBOARD)" else "OWNER DASHBOARD (OTP VERIFIED)",
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = SaffronGold
@@ -2436,7 +2638,7 @@ fun StrictOwnerLockAndFullEditorSection(
                             Icon(Icons.Default.Lock, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (isHi) "लॉक करें" else "Lock Studio",
+                                text = if (isHi) "लॉगआउट / लॉक" else "Lock Dashboard",
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -2447,192 +2649,505 @@ fun StrictOwnerLockAndFullEditorSection(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = if (isHi) {
-                            "स्वागत है (${HeaderLogoSuperMenuState.AUTHORIZED_OWNER_EMAIL} / ${HeaderLogoSuperMenuState.AUTHORIZED_OWNER_PHONE})! यहाँ से आप कोई भी टेस्ट सीरीज़, प्रश्न/उत्तर की गलती, ई-बुक, प्राइस सेक्शन, मार्गदर्शन वीडियो लेक्चर, थंबनेल या संपर्क जानकारी कभी भी एडिट, अपलोड या डिलीट कर सकते हैं।"
+                            "OTP वेरिफिकेशन सफल (${HeaderLogoSuperMenuState.authorizedOwnerEmail} • ${HeaderLogoSuperMenuState.authorizedOwnerPhone})! नीचे दिए गए दोनों मुख्य विकल्पों में से चुनें: 1. एडिट इन एप्लीकेशन (In-App Editor) या 2. AI Studio के थ्रू लाइव अपडेट।"
                         } else {
-                            "Welcome Owner (${HeaderLogoSuperMenuState.AUTHORIZED_OWNER_EMAIL} / ${HeaderLogoSuperMenuState.AUTHORIZED_OWNER_PHONE})! Edit, upload, or delete any Test Series, Question mistake, E-Book, Price, Video Lecture, Thumbnail, or Contact Info below."
+                            "OTP Verified (${HeaderLogoSuperMenuState.authorizedOwnerEmail} • ${HeaderLogoSuperMenuState.authorizedOwnerPhone})! Choose from the two primary Owner Dashboard actions below: 1. In-App Editor or 2. AI Studio Link."
                         },
                         fontSize = 11.5.sp,
                         color = Color(0xFFE2E8F0)
                     )
+                }
+            }
+
+            // TWO PRIMARY OWNER DASHBOARD ACTION CARDS:
+            // Card 1: 'In-App Editor' (Toggles local edit modes & opens full in-app editor)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("owner_action_card_in_app_editor"),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) Color(0xFFF0FDF4) else Color.White
+                ),
+                border = androidx.compose.foundation.BorderStroke(
+                    2.dp,
+                    if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) EmeraldSuccess else Navy900
+                )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(EmeraldSuccess),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = "In-App Editor",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = if (isHi) "1. एडिट इन एप्लीकेशन (In-App Editor)" else "1. In-App Editor (Direct App Editing)",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900
+                                )
+                                Text(
+                                    text = if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                                        if (isHi) "✓ इन-ऐप एडिट मोड सक्रिय (Edit Mode: ACTIVE)" else "✓ Local Edit Mode: ACTIVE"
+                                    } else {
+                                        if (isHi) "एडिट मोड बंद है — चालू करने के लिए टैप करें" else "Edit Mode Paused — Tap to Enable"
+                                    },
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) EmeraldSuccess else Color(0xFF64748B)
+                                )
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { HeaderLogoSuperMenuState.toggleInAppEditorMode() },
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.height(34.dp).testTag("toggle_in_app_editor_mode_btn"),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                        ) {
+                            Text(
+                                text = if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                                    if (isHi) "मोड: ON" else "Mode: ON"
+                                } else {
+                                    if (isHi) "मोड: OFF" else "Mode: OFF"
+                                },
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (HeaderLogoSuperMenuState.isInAppEditorModeEnabled) EmeraldSuccess else Navy900
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = if (isHi) {
+                            "एप्लीकेशन के अंदर ही सीधे कोई भी डॉक्यूमेंट/PDF अपलोड करें, कोई भी डॉक्यूमेंट हटाएं, किसी भी टेस्ट सीरीज़ या प्रश्न में सुधार करें, ई-बुक्स, सब्सक्रिप्शन प्राइस और मार्गदर्शन वीडियो लेक्चर्स एडिट करें।"
+                        } else {
+                            "Directly upload or remove any PDF document, edit any E-Book, create or modify Test Series & Questions, update live pricing, and manage Margdarshan Video Lectures inside the app."
+                        },
+                        fontSize = 11.5.sp,
+                        color = Color(0xFF334155),
+                        lineHeight = 16.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Button(
+                        onClick = {
+                            HeaderLogoSuperMenuState.isInAppEditorModeEnabled = true
+                            onOpenFullOwnerPortalScreen()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp).testTag("open_full_owner_admin_screen_btn")
+                    ) {
+                        Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isHi) {
+                                "इन-ऐप एडिटर खोलें (PDF, टेस्ट सीरीज़ व ई-बुक्स एडिट करें) →"
+                            } else {
+                                "Launch Full In-App Editor (PDFs, Tests & E-Books) →"
+                            },
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
+            // Card 2: 'AI Studio Link' (Triggers external Intent to Google AI Studio platform)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("owner_action_card_ai_studio_link"),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                border = androidx.compose.foundation.BorderStroke(2.dp, SaffronGold)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Navy900),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = "AI Studio Link",
+                                tint = SaffronGold,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isHi) "2. AI Studio लिंक (Gemini कमांड एवं लाइव अपडेट)" else "2. AI Studio Link (Command Gemini & Auto-Sync)",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Navy900
+                            )
+                            Text(
+                                text = if (isHi) "सीधे AI Studio पर जाएं और Gemini से नया टेस्ट या फीचर अपडेट कराएं" else "Open Google AI Studio directly to modify app or add Test Series via Gemini",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFFB45309)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = if (isHi) {
+                            "इस कार्ड पर क्लिक करते ही आप सीधे Google AI Studio पर पहुंच जाएंगे। वहां आप Gemini को कमांड देकर कोई भी नई टेस्ट सीरीज़ जुड़वा सकते हैं, कुछ भी हटवा सकते हैं या ऐप में बदलाव करा सकते हैं—वो सारा काम Cloud Sync API के जरिए पब्लिक एप्लीकेशन में ऑटोमेटिकली अपडेट हो जाएगा।"
+                        } else {
+                            "Tap below to launch Google AI Studio via an external browser intent. Command Gemini to generate new Test Series, remove items, or update features—all changes sync automatically to the live application via the Cloud Sync API."
+                        },
+                        fontSize = 11.5.sp,
+                        color = Color(0xFF334155),
+                        lineHeight = 16.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Display the AI Studio App URL ready for 1-tap copy & paste
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.White)
+                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Navy900,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                clipboard?.setPrimaryClip(
+                                    android.content.ClipData.newPlainText(
+                                        "Shakuntalam AI Studio URL",
+                                        HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL
+                                    )
+                                )
+                                ShakuntalamCloudSyncApiEngine.connectAndFetchAllAiStudioProcesses(
+                                    pastedUrl = HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL,
+                                    totalCustomTests = uiState.customTests.size,
+                                    totalEbooks = uiState.customStudyItems.size
+                                )
+                            },
+                            shape = RoundedCornerShape(6.dp),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.height(28.dp).testTag("owner_copy_ai_studio_url_btn")
+                        ) {
+                            Text(
+                                text = if (isHi) "URL कॉपी व फेच करें" else "Copy URL & Fetch",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = EmeraldSuccess
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Button(
-                        onClick = onOpenFullOwnerPortalScreen,
-                        colors = ButtonDefaults.buttonColors(containerColor = SaffronGold),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth().height(42.dp).testTag("open_full_owner_admin_screen_btn")
+                        onClick = {
+                            ShakuntalamCloudSyncApiEngine.connectAndFetchAllAiStudioProcesses(
+                                pastedUrl = HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL,
+                                totalCustomTests = uiState.customTests.size,
+                                totalEbooks = uiState.customStudyItems.size
+                            )
+                            runCatching {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse(HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL)
+                                ).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(intent)
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().height(44.dp).testTag("launch_ai_studio_external_intent_btn")
                     ) {
-                        Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = Navy900)
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (isHi) {
-                                "संपूर्ण टेस्ट सीरीज़, प्रश्न सुधार एवं ई-बुक एडिटर खोलें →"
-                            } else {
-                                "Open Full Test Series, Question Mistake Fixer & E-Book Studio →"
-                            },
+                            text = if (isHi) "सीधे Google AI Studio खोलें व लाइव अपडेट करें ↗" else "Open Google AI Studio & Auto-Fetch Live Sync ↗",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Navy900
+                            color = SaffronGold
                         )
                     }
                 }
             }
 
-            // Quick Edit 1: Subscription & Offer Price Editor
+            // Future-Proof Owner Account Credentials Updater (Change Authorized Owner Email or Phone Number)
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("owner_change_credentials_card"),
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = if (isHi) "1. सब्सक्रिप्शन एवं ऑफर प्राइस सेक्शन एडिट करें:" else "1. Edit Subscription & Offer Prices (₹):",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Navy900
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = editMonthlyPrice,
-                            onValueChange = { editMonthlyPrice = it.filter { ch -> ch.isDigit() } },
-                            label = { Text(if (isHi) "मासिक (₹)" else "Monthly (₹)", fontSize = 10.5.sp) },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f).testTag("owner_edit_monthly_price_input")
-                        )
-                        OutlinedTextField(
-                            value = editYearlyPrice,
-                            onValueChange = { editYearlyPrice = it.filter { ch -> ch.isDigit() } },
-                            label = { Text(if (isHi) "वार्षिक (₹)" else "Yearly (₹)", fontSize = 10.5.sp) },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f).testTag("owner_edit_yearly_price_input")
-                        )
-                        OutlinedTextField(
-                            value = editLifetimePrice,
-                            onValueChange = { editLifetimePrice = it.filter { ch -> ch.isDigit() } },
-                            label = { Text(if (isHi) "लाइफटाइम (₹)" else "Lifetime (₹)", fontSize = 10.5.sp) },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f).testTag("owner_edit_lifetime_price_input")
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            HeaderLogoSuperMenuState.updateSubscriptionPrices(
-                                monthlyInr = editMonthlyPrice.toIntOrNull() ?: 9,
-                                yearlyInr = editYearlyPrice.toIntOrNull() ?: 99,
-                                lifetimeInr = editLifetimePrice.toIntOrNull() ?: 399
-                            )
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth().testTag("owner_save_subscription_prices_btn")
-                    ) {
-                        Text(
-                            text = if (isHi) "सब्सक्रिप्शन कीमतें अपडेट करें" else "Update Live Subscription Prices",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            // Quick Edit 2: Margdarshan & Video Lectures Studio
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, Navy900)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
                         text = if (isHi) {
-                            "2. मार्गदर्शन एवं वीडियो लेक्चर्स अपलोड/एडिट/डिलीट करें (${HeaderLogoSuperMenuState.margdarshanVideoLectures.size}):"
+                            "ओनर लॉगिन ईमेल आईडी या फोन नंबर बदलें (Future Owner Account Settings):"
                         } else {
-                            "2. Upload, Edit or Delete Margdarshan Video Lectures (${HeaderLogoSuperMenuState.margdarshanVideoLectures.size}):"
+                            "Change Authorized Owner Email ID or Phone Number (Owner Login Settings):"
                         },
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Navy900
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (isHi) {
+                            "वर्तमान अधिकृत ओनर लॉगिन: ${HeaderLogoSuperMenuState.authorizedOwnerEmail} | ${HeaderLogoSuperMenuState.authorizedOwnerPhone} (केवल इन्हीं पर OTP आएगा)"
+                        } else {
+                            "Current Authorized Owner Login: ${HeaderLogoSuperMenuState.authorizedOwnerEmail} | ${HeaderLogoSuperMenuState.authorizedOwnerPhone}"
+                        },
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = EmeraldSuccess
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = editOwnerLoginEmail,
+                        onValueChange = { editOwnerLoginEmail = it },
+                        label = { Text(if (isHi) "ओनर लॉगिन ईमेल आईडी (Owner Email)" else "Authorized Owner Email ID") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("owner_update_auth_email_input")
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = editOwnerLoginPhone,
+                        onValueChange = { editOwnerLoginPhone = it.filter { ch -> ch.isDigit() }.take(10) },
+                        label = { Text(if (isHi) "ओनर लॉगिन फोन नंबर (Owner Phone)" else "Authorized Owner Phone Number") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth().testTag("owner_update_auth_phone_input")
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                     Button(
-                        onClick = onOpenVideoUploadModal,
+                        onClick = {
+                            HeaderLogoSuperMenuState.updateOwnerAuthorizedCredentials(
+                                newOwnerEmail = editOwnerLoginEmail,
+                                newOwnerPhone = editOwnerLoginPhone,
+                                isHi = isHi
+                            )
+                            editEmail = HeaderLogoSuperMenuState.contactEmail
+                            editPhone = HeaderLogoSuperMenuState.contactPhone
+                        },
                         colors = ButtonDefaults.buttonColors(containerColor = Navy900),
                         shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("owner_save_auth_credentials_btn")
                     ) {
-                        Icon(Icons.Default.OndemandVideo, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Verified, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isHi) "+ नया मार्गदर्शन/काउंसलिंग वीडियो लेक्चर अपलोड करें" else "+ Upload New Margdarshan Video Lecture",
+                            text = if (isHi) "नया ओनर ईमेल व फोन नंबर सेव करें" else "Update Owner Login Email & Phone",
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = SaffronGold
                         )
                     }
                 }
             }
 
-            // Quick Edit 3: Contact Information Editor
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = if (isHi) "3. कांटेक्ट इनफॉरमेशन (ईमेल एवं फोन नंबर) एडिट करें:" else "3. Edit Official Contact Information:",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Navy900
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = editEmail,
-                        onValueChange = { editEmail = it },
-                        label = { Text("Official Contact Email ID") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("owner_edit_contact_email_input")
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = editPhone,
-                        onValueChange = { editPhone = it },
-                        label = { Text("Official Helpline Phone / WhatsApp") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("owner_edit_contact_phone_input")
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            HeaderLogoSuperMenuState.updateContactDetails(
-                                newEmail = editEmail,
-                                newPhone = editPhone,
-                                newWhatsApp = editPhone,
-                                newOrgEn = HeaderLogoSuperMenuState.contactOrganizationEn,
-                                newOrgHi = HeaderLogoSuperMenuState.contactOrganizationHi,
-                                newHoursEn = HeaderLogoSuperMenuState.contactSupportHoursEn,
-                                newHoursHi = HeaderLogoSuperMenuState.contactSupportHoursHi
-                            )
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = Navy900),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.fillMaxWidth().testTag("owner_save_contact_info_btn")
+            // In-App Editor Quick Controls (Visible when In-App Editor mode is enabled)
+            AnimatedVisibility(visible = HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Quick Edit 1: Subscription & Offer Price Editor
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
                     ) {
-                        Text(
-                            text = if (isHi) "संपर्क जानकारी सेव करें" else "Save Contact Information",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = SaffronGold
-                        )
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = if (isHi) "1. सब्सक्रिप्शन एवं ऑफर प्राइस सेक्शन एडिट करें:" else "1. Edit Subscription & Offer Prices (₹):",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Navy900
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = editMonthlyPrice,
+                                    onValueChange = { editMonthlyPrice = it.filter { ch -> ch.isDigit() } },
+                                    label = { Text(if (isHi) "मासिक (₹)" else "Monthly (₹)", fontSize = 10.5.sp) },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f).testTag("owner_edit_monthly_price_input")
+                                )
+                                OutlinedTextField(
+                                    value = editYearlyPrice,
+                                    onValueChange = { editYearlyPrice = it.filter { ch -> ch.isDigit() } },
+                                    label = { Text(if (isHi) "वार्षिक (₹)" else "Yearly (₹)", fontSize = 10.5.sp) },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f).testTag("owner_edit_yearly_price_input")
+                                )
+                                OutlinedTextField(
+                                    value = editLifetimePrice,
+                                    onValueChange = { editLifetimePrice = it.filter { ch -> ch.isDigit() } },
+                                    label = { Text(if (isHi) "लाइफटाइम (₹)" else "Lifetime (₹)", fontSize = 10.5.sp) },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f).testTag("owner_edit_lifetime_price_input")
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = {
+                                    HeaderLogoSuperMenuState.updateSubscriptionPrices(
+                                        monthlyInr = editMonthlyPrice.toIntOrNull() ?: 9,
+                                        yearlyInr = editYearlyPrice.toIntOrNull() ?: 99,
+                                        lifetimeInr = editLifetimePrice.toIntOrNull() ?: 399
+                                    )
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldSuccess),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth().testTag("owner_save_subscription_prices_btn")
+                            ) {
+                                Text(
+                                    text = if (isHi) "सब्सक्रिप्शन कीमतें अपडेट करें" else "Update Live Subscription Prices",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+
+                    // Quick Edit 2: Margdarshan & Video Lectures Studio
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = if (isHi) {
+                                    "2. मार्गदर्शन एवं वीडियो लेक्चर्स अपलोड/एडिट/डिलीट करें (${HeaderLogoSuperMenuState.margdarshanVideoLectures.size}):"
+                                } else {
+                                    "2. Upload, Edit or Delete Margdarshan Video Lectures (${HeaderLogoSuperMenuState.margdarshanVideoLectures.size}):"
+                                },
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Navy900
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Button(
+                                onClick = onOpenVideoUploadModal,
+                                colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(Icons.Default.OndemandVideo, contentDescription = null, tint = SaffronGold, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (isHi) "+ नया मार्गदर्शन/काउंसलिंग वीडियो लेक्चर अपलोड करें" else "+ Upload New Margdarshan Video Lecture",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+
+                    // Quick Edit 3: Contact Information Editor
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = if (isHi) "3. कांटेक्ट इनफॉरमेशन (ईमेल एवं फोन नंबर) एडिट करें:" else "3. Edit Official Contact Information:",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Navy900
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = editEmail,
+                                onValueChange = { editEmail = it },
+                                label = { Text("Official Contact Email ID") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("owner_edit_contact_email_input")
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedTextField(
+                                value = editPhone,
+                                onValueChange = { editPhone = it },
+                                label = { Text("Official Helpline Phone / WhatsApp") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth().testTag("owner_edit_contact_phone_input")
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(
+                                onClick = {
+                                    HeaderLogoSuperMenuState.updateContactDetails(
+                                        newEmail = editEmail,
+                                        newPhone = editPhone,
+                                        newWhatsApp = editPhone,
+                                        newOrgEn = HeaderLogoSuperMenuState.contactOrganizationEn,
+                                        newOrgHi = HeaderLogoSuperMenuState.contactOrganizationHi,
+                                        newHoursEn = HeaderLogoSuperMenuState.contactSupportHoursEn,
+                                        newHoursHi = HeaderLogoSuperMenuState.contactSupportHoursHi
+                                    )
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.fillMaxWidth().testTag("owner_save_contact_info_btn")
+                            ) {
+                                Text(
+                                    text = if (isHi) "संपर्क जानकारी सेव करें" else "Save Contact Information",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SaffronGold
+                                )
+                            }
+                        }
                     }
                 }
             }

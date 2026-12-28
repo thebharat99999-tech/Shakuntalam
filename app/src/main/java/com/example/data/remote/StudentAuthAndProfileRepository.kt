@@ -44,17 +44,17 @@ enum class SubscriptionPlanTier(
     ),
     MONTHLY_9(
         planCode = "MONTHLY_9",
-        priceInr = 9L,
+        priceInr = 19L,
         durationDays = 30,
-        planNameEn = "Shakuntalam Monthly All-Access Pass (₹9/Month)",
-        planNameHi = "शकुंतलम मासिक पास (₹9/माह • 30 दिन)"
+        planNameEn = "Shakuntalam Monthly Pass (₹19/Month • 85% OFF)",
+        planNameHi = "शकुंतलम मासिक पास (₹19/माह • 85% न्यू ईयर छूट)"
     ),
     YEARLY_99(
         planCode = "YEARLY_99",
-        priceInr = 99L,
+        priceInr = 199L,
         durationDays = 365,
-        planNameEn = "Shakuntalam Yearly All-Access Pass (₹99/Year)",
-        planNameHi = "शकुंतलम वार्षिक पास (₹99/वर्ष • 365 दिन)"
+        planNameEn = "Shakuntalam Yearly Pass (₹199/Year • 85% OFF)",
+        planNameHi = "शकुंतलम वार्षिक पास (₹199/वर्ष • 85% न्यू ईयर छूट)"
     ),
     LIFETIME_399(
         planCode = "LIFETIME_399",
@@ -71,8 +71,8 @@ enum class SubscriptionPlanTier(
         fun fromCodeOrPrice(raw: String): SubscriptionPlanTier {
             return when (raw.trim().uppercase()) {
                 "LIFETIME_399", "LIFETIME", "399", "₹399" -> LIFETIME_399
-                "YEARLY_99", "YEARLY", "ANNUAL", "99", "₹99" -> YEARLY_99
-                "MONTHLY_9", "MONTHLY", "9", "₹9" -> MONTHLY_9
+                "YEARLY_99", "YEARLY_199", "YEARLY", "ANNUAL", "99", "₹99", "199", "₹199" -> YEARLY_99
+                "MONTHLY_9", "MONTHLY_19", "MONTHLY", "9", "₹9", "19", "₹19" -> MONTHLY_9
                 "NONE", "FREE", "0", "" -> NONE
                 else -> MONTHLY_9
             }
@@ -81,8 +81,8 @@ enum class SubscriptionPlanTier(
         fun fromPriceInr(amountInr: Int): SubscriptionPlanTier {
             return when (amountInr) {
                 399 -> LIFETIME_399
-                99 -> YEARLY_99
-                9 -> MONTHLY_9
+                199, 99 -> YEARLY_99
+                19, 9 -> MONTHLY_9
                 else -> NONE
             }
         }

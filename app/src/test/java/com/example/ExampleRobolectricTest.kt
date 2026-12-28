@@ -1938,7 +1938,118 @@ class ExampleRobolectricTest {
         assertEquals(50, scorecard.accuracyPercent)
         assertEquals(120, scorecard.timeSpentSeconds)
     }
+
+    @Test
+    fun testEbookBookmarkingInMyLibraryAndOwnerOtpDashboard() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = ShakuntalamViewModel(app)
+
+        // 1. Verify E-Book Bookmarking for 'My Library'
+        val firstEbook = viewModel.uiState.value.customStudyItems.first()
+        assertFalse(viewModel.uiState.value.isEbookBookmarked(firstEbook.id))
+
+        // Bookmark the e-book -> must appear in bookmarkedEbookIds & wishlistIds for My Library
+        viewModel.toggleEbookBookmark(firstEbook.id)
+        assertTrue(viewModel.uiState.value.isEbookBookmarked(firstEbook.id))
+        assertTrue(firstEbook.id in viewModel.uiState.value.bookmarkedEbookIds)
+        assertTrue(firstEbook.id in viewModel.uiState.value.wishlistIds)
+
+        // Bookmarking a specific chapter in ReaderScreen also bookmarks the parent E-Book in My Library
+        val secondEbook = viewModel.uiState.value.customStudyItems[1]
+        viewModel.toggleBookmark(secondEbook.id, 0)
+        assertTrue("${secondEbook.id}_0" in viewModel.uiState.value.bookmarkedChapters)
+        assertTrue(viewModel.uiState.value.isEbookBookmarked(secondEbook.id))
+
+        // Remove chapter bookmark
+        viewModel.removeChapterBookmark("${secondEbook.id}_0")
+        assertFalse("${secondEbook.id}_0" in viewModel.uiState.value.bookmarkedChapters)
+
+        // Unbookmark first e-book
+        viewModel.toggleEbookBookmark(firstEbook.id)
+        assertFalse(viewModel.uiState.value.isEbookBookmarked(firstEbook.id))
+
+        // 2. Verify Strict Passwordless Owner OTP Login (thebharat99999@gmail.com / 6396817525 only)
+        val menuState = com.example.ui.components.HeaderLogoSuperMenuState
+        menuState.lockOwnerSection()
+        menuState.authorizedOwnerEmail = com.example.ui.components.HeaderLogoSuperMenuState.AUTHORIZED_OWNER_EMAIL
+        menuState.authorizedOwnerPhone = com.example.ui.components.HeaderLogoSuperMenuState.AUTHORIZED_OWNER_PHONE
+        assertFalse(menuState.isOwnerUnlocked)
+
+        // Any student email or phone must be strictly rejected
+        assertFalse(menuState.requestOwnerLoginOtp("student123@gmail.com"))
+        assertFalse(menuState.isOwnerOtpSent)
+        assertFalse(menuState.verifyOwnerOtpAndUnlock("student123@gmail.com", "639681"))
+        assertFalse(menuState.isOwnerUnlocked)
+
+        // Authorized Owner Email (thebharat99999@gmail.com) requests OTP & unlocks Owner Dashboard
+        assertTrue(menuState.requestOwnerLoginOtp("thebharat99999@gmail.com"))
+        assertTrue(menuState.isOwnerOtpSent)
+        assertEquals("639681", menuState.generatedOwnerOtp)
+        assertTrue(menuState.verifyOwnerOtpAndUnlock("thebharat99999@gmail.com", menuState.generatedOwnerOtp))
+        assertTrue(menuState.isOwnerUnlocked)
+        assertTrue(menuState.isInAppEditorModeEnabled)
+
+        // Toggle 'In-App Editor' mode on Owner Dashboard
+        menuState.toggleInAppEditorMode()
+        assertFalse(menuState.isInAppEditorModeEnabled)
+        menuState.toggleInAppEditorMode()
+        assertTrue(menuState.isInAppEditorModeEnabled)
+
+        // Lock and verify login with Authorized Owner Phone (6396817525) + OTP
+        menuState.lockOwnerSection()
+        assertFalse(menuState.isOwnerUnlocked)
+        assertTrue(menuState.requestOwnerLoginOtp("6396817525"))
+        assertTrue(menuState.verifyOwnerOtpAndUnlock("6396817525", "639681"))
+        assertTrue(menuState.isOwnerUnlocked)
+
+        // Verify Owner can change authorized Email/Phone in future and restore defaults
+        menuState.updateOwnerAuthorizedCredentials("owner.new@shakuntalam.in", "9876543210")
+        assertEquals("owner.new@shakuntalam.in", menuState.authorizedOwnerEmail)
+        assertEquals("9876543210", menuState.authorizedOwnerPhone)
+        assertTrue(menuState.isAuthorizedOwnerAccount("owner.new@shakuntalam.in"))
+        assertTrue(menuState.isAuthorizedOwnerAccount("9876543210"))
+
+        // Restore default Owner credentials (thebharat99999@gmail.com / 6396817525)
+        menuState.updateOwnerAuthorizedCredentials("thebharat99999@gmail.com", "6396817525")
+        assertEquals("thebharat99999@gmail.com", menuState.authorizedOwnerEmail)
+        assertEquals("6396817525", menuState.authorizedOwnerPhone)
+        menuState.lockOwnerSection()
+    }
+
+    @Test
+    fun testPwaManifestStandaloneAndNetworkFirstServiceWorker() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val engine = com.example.ui.components.ShakuntalamCloudSyncApiEngine
+
+        // 1. Verify valid manifest.json (app name: Shakuntalam, display: standalone)
+        assertTrue(engine.readAndVerifyPwaManifest(context))
+        assertEquals("Shakuntalam", engine.PWA_APP_NAME)
+        assertEquals("standalone", engine.PWA_DISPLAY_MODE)
+
+        // 2. Verify valid Network-First Service Worker (sw.js) that always fetches latest updates when online
+        assertTrue(engine.readAndVerifyPwaServiceWorker(context))
+
+        val onlineMsg = engine.fetchLatestPwaUpdatesWhenOnline(isOnline = true)
+        assertTrue(engine.isPwaOnline)
+        assertEquals("LATEST_UPDATES_FETCHED_ONLINE", engine.pwaServiceWorkerStatus)
+        assertTrue(onlineMsg.contains("Shakuntalam"))
+
+        val offlineMsg = engine.fetchLatestPwaUpdatesWhenOnline(isOnline = false)
+        assertFalse(engine.isPwaOnline)
+        assertEquals("OFFLINE_CACHE_FALLBACK_ACTIVE", engine.pwaServiceWorkerStatus)
+        assertTrue(offlineMsg.contains("Offline Mode"))
+
+        // 3. Verify AI Studio URL copy/paste auto-process fetcher & live update sync bridge
+        val fetchMsg = engine.connectAndFetchAllAiStudioProcesses(
+            pastedUrl = "https://ais-dev-vas55hsj73jwmdyfhkr6bm-322363834967.asia-southeast1.run.app",
+            totalCustomTests = 5,
+            totalEbooks = 30
+        )
+        assertTrue(engine.isAutoLiveSyncOnAiStudioStartEnabled)
+        assertEquals("ALL_PROCESSES_FETCHED_AND_LIVE_SYNC_ACTIVE", engine.aiStudioProcessFetchStatus)
+        assertEquals(705, engine.syncedPaidTestsCount)
+        assertEquals(30, engine.syncedEbooksCount)
+        assertTrue(fetchMsg.contains("All 5 Core App Processes Fetched"))
+        assertEquals(5, engine.aiStudioFetchedProcessesLog.size)
+    }
 }
-
-
-

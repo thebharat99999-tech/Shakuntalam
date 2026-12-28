@@ -36,7 +36,7 @@ sealed interface SubscriptionCloudState {
 }
 
 /**
- * UI & Gating state for the student's subscription pass (Monthly ₹9, Yearly ₹99, or Lifetime ₹399)
+ * UI & Gating state for the student's subscription pass (Monthly ₹19, Yearly ₹199, or Lifetime ₹399 • New Year 85% OFF)
  * synchronized with Cloud Firestore (`/subscriptions/{userId}`).
  */
 data class SubscriptionUiState(
@@ -61,7 +61,7 @@ data class SubscriptionUiState(
     val statusMessage: String? = null
 ) {
     /**
-     * Returns true ONLY if the user has an active Monthly (₹9), Yearly (₹99), or Lifetime (₹399)
+     * Returns true ONLY if the user has an active Monthly (₹19), Yearly (₹199), or Lifetime (₹399)
      * subscription that has not expired at [nowMillis].
      */
     fun hasActivePaidSubscription(nowMillis: Long = System.currentTimeMillis()): Boolean {
@@ -76,7 +76,7 @@ data class SubscriptionUiState(
 
 /**
  * ViewModel that checks whether a user has an active subscription status
- * (Monthly for ₹9, Yearly for ₹99, or Lifetime for ₹399) stored in Cloud Firestore (`/subscriptions/{userId}`)
+ * (Monthly for ₹19, Yearly for ₹199, or Lifetime for ₹399) stored in Cloud Firestore (`/subscriptions/{userId}`)
  * and gates access to the 'Paid Test Series' features (20 Full-Length Tests + 20 Sectional Tests + 10 PYQs per exam).
  */
 class SubscriptionViewModel(
@@ -241,7 +241,7 @@ class SubscriptionViewModel(
     ): Result<FirestoreUserSubscription> {
         val planTier = SubscriptionPlanTier.fromCodeOrPrice(planCodeOrPrice)
         if (planTier == SubscriptionPlanTier.NONE) {
-            val msg = "Invalid subscription plan: $planCodeOrPrice. Choose Monthly (₹9), Yearly (₹99), or Lifetime (₹399)."
+            val msg = "Invalid subscription plan: $planCodeOrPrice. Choose Monthly (₹19), Yearly (₹199), or Lifetime (₹399)."
             _uiState.update { it.copy(errorMessage = msg, isLoading = false) }
             return Result.failure(IllegalArgumentException(msg))
         }
@@ -491,8 +491,8 @@ class SubscriptionViewModel(
         val requiresSubscription = matchedEntry?.isPaidOnly ?: true
 
         if (requiresSubscription && !_uiState.value.hasActivePaidSubscription(nowMillis)) {
-            val promptEn = "Paid Test Series Locked: Subscribe to Monthly (₹9), Yearly (₹99), or Lifetime (₹399) Pass to unlock all 50 Paid Tests (20 FLT + 20 Sectional + 10 PYQ)."
-            val promptHi = "पेड टेस्ट सीरीज़ लॉक है: सभी 50 पेड टेस्ट (20 फुल लेंथ + 20 सेक्शनल + 10 PYQ) अनलॉक करने के लिए ₹9 मासिक, ₹99 वार्षिक या ₹399 लाइफटाइम पास चुनें।"
+            val promptEn = "Paid Test Series Locked: Subscribe to New Year 85% OFF Monthly (₹19, MRP ₹129), Yearly (₹199, MRP ₹1,329), or Lifetime (₹399) Pass to unlock all 50 Paid Tests."
+            val promptHi = "पेड टेस्ट सीरीज़ लॉक है: न्यू ईयर 85% छूट पर ₹19/माह (मूल ₹129), ₹199/वर्ष (मूल ₹1,329) या ₹399 लाइफटाइम पास चुनें।"
             _uiState.update {
                 it.copy(
                     isPaidAccessBlockedModalVisible = true,

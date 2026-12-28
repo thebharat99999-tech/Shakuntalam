@@ -24,7 +24,7 @@ data class QuestionDataTableSpec(
 )
 
 /**
- * Categorizes tests inside each Exam Center (matching & surpassing Testbook):
+ * Categorizes tests inside each Exam Center (Shakuntalam Flagship Architecture):
  * - FULL_LENGTH: 20 Paid Full-Length Mock Tests covering the complete exam syllabus with exact official question count
  * - SECTIONAL: 20 Paid Subject-Wise / Sectional Tests broken down by exam subjects with exact sectional question count
  * - PYQ_5_YEAR: 10 Paid Official Previous Year Question Papers (2018–2025) with exact official question count
@@ -150,25 +150,25 @@ object AllIndiaMasterTestPackageData {
     val subscriptionPlans: List<SubscriptionPlanSpec> = listOf(
         SubscriptionPlanSpec(
             planCode = "MONTHLY_9",
-            priceInr = 9,
+            priceInr = 19,
             validityDays = 30,
-            titleEn = "₹9 / Month Pass",
-            titleHi = "₹9 / मासिक पास",
-            subtitleEn = "Unlock all 50 Paid Tests in every exam for 30 Days",
-            subtitleHi = "30 दिनों के लिए सभी परीक्षाओं के 50-50 पेड टेस्ट अनलॉक",
-            badgeTextEn = "STARTER PASS",
-            badgeTextHi = "मासिक पास"
+            titleEn = "₹19 / Month Pass (MRP ₹129)",
+            titleHi = "₹19 / मासिक पास (मूल मूल्य ₹129)",
+            subtitleEn = "New Year 85% OFF • Unlock all 50 Paid Tests in every exam for 30 Days",
+            subtitleHi = "न्यू ईयर 85% छूट • 30 दिनों के लिए सभी परीक्षाओं के 50-50 पेड टेस्ट अनलॉक",
+            badgeTextEn = "NEW YEAR 85% OFF",
+            badgeTextHi = "न्यू ईयर 85% छूट"
         ),
         SubscriptionPlanSpec(
             planCode = "YEARLY_99",
-            priceInr = 99,
+            priceInr = 199,
             validityDays = 365,
-            titleEn = "₹99 / Year Pass",
-            titleHi = "₹99 / वार्षिक पास",
-            subtitleEn = "Unlock all 50 Paid Tests across all exams for 365 Days",
-            subtitleHi = "पूरे 1 वर्ष (365 दिन) सभी परीक्षाओं के पेड टेस्ट अनलॉक",
-            badgeTextEn = "MOST POPULAR",
-            badgeTextHi = "सर्वश्रेष्ठ बचत ★"
+            titleEn = "₹199 / Year Pass (MRP ₹1,329)",
+            titleHi = "₹199 / वार्षिक पास (मूल मूल्य ₹1,329)",
+            subtitleEn = "New Year 85% OFF • Unlock all 50 Paid Tests across all exams for 365 Days",
+            subtitleHi = "न्यू ईयर 85% छूट • पूरे 1 वर्ष (365 दिन) सभी परीक्षाओं के पेड टेस्ट अनलॉक",
+            badgeTextEn = "BEST VALUE • 85% OFF",
+            badgeTextHi = "सर्वश्रेष्ठ बचत • 85% छूट ★"
         ),
         SubscriptionPlanSpec(
             planCode = "LIFETIME_399",
@@ -1091,7 +1091,7 @@ object AllIndiaMasterTestPackageData {
     }
 
     /**
-     * Generates the complete Testbook-beating package for any examKey:
+     * Generates the complete Shakuntalam flagship package for any examKey:
      * - 50 PAID TESTS (`isPaidOnly = true`):
      *     1. 20 Full-Length Mock Tests (`ExamPackageCategory.FULL_LENGTH`) — each with `profile.fltQuestionCount` questions
      *     2. 20 Sectional Subject-Wise Tests (`ExamPackageCategory.SECTIONAL`) — broken down across all exam subjects, each with `profile.sectionalQuestionCount` questions

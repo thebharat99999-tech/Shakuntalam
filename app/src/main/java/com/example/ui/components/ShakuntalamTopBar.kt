@@ -83,7 +83,7 @@ fun ShakuntalamTopBar(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Official Shakuntalam Winged-'S' & Book Crest Logo — Tapping opens the Testbook-Style Super Menu Drawer
+                // Official Shakuntalam Winged-'S' & Book Crest Logo — Tapping opens the Shakuntalam Super Menu Drawer
                 Box(
                     modifier = Modifier
                         .clickable {
@@ -114,26 +114,26 @@ fun ShakuntalamTopBar(
                             color = Color.White,
                             fontSize = 14.5.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 0.8.sp,
+                            letterSpacing = 0.6.sp,
                             maxLines = 1,
                             softWrap = false
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
                             text = "• शकुंतलम ▾",
                             color = Color(0xFFFDE68A),
-                            fontSize = 13.sp,
+                            fontSize = 12.5.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false
                         )
                     }
                     Text(
-                        text = if (isHi) "मेनू खोलें: टेस्ट • सब्सक्रिप्शन • मार्गदर्शन • संपर्क" else "TAP FOR MENU: TESTS • PASS • MARGDARSHAN • CONTACT",
+                        text = if (isHi) "टेस्ट सीरीज़ • ई-बुक्स • मार्गदर्शन • संपर्क" else "TESTS • E-BOOKS • OFFERS • CONTACT",
                         color = SaffronGold,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 0.4.sp,
+                        letterSpacing = 0.3.sp,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -145,7 +145,7 @@ fun ShakuntalamTopBar(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0x33FFFFFF))
+                        .background(Color(0x28FFFFFF))
                         .border(1.dp, Color(0x44FFFFFF), RoundedCornerShape(8.dp))
                         .clickable(onClick = onToggleLanguage)
                         .padding(horizontal = 7.dp, vertical = 5.dp)
@@ -185,7 +185,7 @@ fun ShakuntalamTopBar(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = userAvatarLetter ?: "B",
+                            text = userAvatarLetter ?: "S",
                             fontWeight = FontWeight.Bold,
                             color = Navy900,
                             fontSize = 12.sp
@@ -221,29 +221,10 @@ fun ShakuntalamTopBar(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(2.dp))
-
-                // Owner / Publisher Portal Icon
-                IconButton(
-                    onClick = onOpenOwnerPortal,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .testTag("top_owner_portal_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AdminPanelSettings,
-                        contentDescription = "Owner PDF Portal",
-                        tint = Color.White,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-
                 // Cart Badge Button
                 IconButton(
                     onClick = { onNavigate(AppScreen.CART) },
-                    modifier = Modifier
-                        .size(32.dp)
-                        .testTag("top_cart_button")
+                    modifier = Modifier.testTag("top_cart_button")
                 ) {
                     BadgedBox(
                         badge = {
@@ -265,23 +246,21 @@ fun ShakuntalamTopBar(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = "Shopping Cart",
                             tint = Color.White,
-                            modifier = Modifier.size(19.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                // Download / Share Portal Icon
+                // About Shakuntalam (contains Owner Dashboard entry at the bottom)
                 IconButton(
-                    onClick = onOpenDownloads,
-                    modifier = Modifier
-                        .size(30.dp)
-                        .testTag("top_downloads_btn")
+                    onClick = onOpenAbout,
+                    modifier = Modifier.testTag("top_about_btn")
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = "Website & App Downloads",
+                        imageVector = Icons.Default.Info,
+                        contentDescription = if (isHi) "शकुंतलम के बारे में" else "About Shakuntalam",
                         tint = SaffronGold,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }

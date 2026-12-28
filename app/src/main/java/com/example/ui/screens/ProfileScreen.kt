@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
@@ -388,7 +389,7 @@ fun ProfileScreen(
             }
         }
 
-        // 3. Netflix-Style ₹9/Month & ₹99/Year All-Access Subscription Pass
+        // 3. New Year 85% OFF All-Access Subscription Pass (₹19/Month, ₹199/Year & ₹399/Lifetime)
         item {
             NetflixStyleSubscriptionBanner(
                 isSubscriptionActive = uiState.isSubscriptionActive,
@@ -397,8 +398,9 @@ fun ProfileScreen(
                 remainingDays = uiState.getRemainingSubscriptionDays(),
                 isLoggedIn = uiState.isLoggedIn,
                 isHi = isHi,
-                onSubscribeMonthly9 = { viewModel.subscribeToPlan("MONTHLY_9") },
-                onSubscribeYearly99 = { viewModel.subscribeToPlan("YEARLY_99") }
+                onSubscribeMonthly9 = { viewModel.initiateSubscriptionCheckout("MONTHLY_9") },
+                onSubscribeYearly99 = { viewModel.initiateSubscriptionCheckout("YEARLY_99") },
+                onSubscribeLifetime399 = { viewModel.initiateSubscriptionCheckout("LIFETIME_399") }
             )
         }
 

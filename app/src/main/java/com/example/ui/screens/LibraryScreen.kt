@@ -21,10 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material3.IconButton
 import com.example.model.AppLanguage
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -192,6 +195,7 @@ fun LibraryScreen(
                             onReadEbook = { ebookItem -> viewModel.openReader(ebookItem, 0) },
                             onDownloadEbookOffline = { ebookItem -> viewModel.cacheStudyItemForOffline(ebookItem) },
                             onOpenFullEbookLibraryTab = { selectedTabIndex = 1 },
+                            onToggleEbookBookmark = { ebookItem -> viewModel.toggleEbookBookmark(ebookItem.id) },
                             modifier = Modifier.padding(horizontal = 0.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -209,6 +213,7 @@ fun LibraryScreen(
                     } else {
                         items(purchasedBooks) { book ->
                             val isOfflineCached = uiState.isEbookCachedOffline(book.id)
+                            val isBookmarked = uiState.isEbookBookmarked(book.id)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -241,11 +246,27 @@ fun LibraryScreen(
                                             )
                                         }
 
-                                        Text(
-                                            text = book.edition,
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF64748B)
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = book.edition,
+                                                fontSize = 11.sp,
+                                                color = Color(0xFF64748B)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            IconButton(
+                                                onClick = { viewModel.toggleEbookBookmark(book.id) },
+                                                modifier = Modifier
+                                                    .size(30.dp)
+                                                    .testTag("lib_bookmark_ebook_${book.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                                    contentDescription = "Bookmark E-Book",
+                                                    tint = if (isBookmarked) SaffronGold else Color(0xFF94A3B8),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
                                     }
 
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -474,6 +495,7 @@ fun LibraryScreen(
                         }
                     } else {
                         items(uiState.uploadedDocuments) { doc ->
+                            val isDocBookmarked = uiState.isEbookBookmarked(doc.id)
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -502,12 +524,28 @@ fun LibraryScreen(
                                             )
                                         }
 
-                                        Text(
-                                            text = if (doc.discountedPrice == 0) (if (isHi) "निःशुल्क" else "FREE") else "₹${doc.discountedPrice}",
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = if (doc.discountedPrice == 0) EmeraldSuccess else Navy900
-                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = if (doc.discountedPrice == 0) (if (isHi) "निःशुल्क" else "FREE") else "₹${doc.discountedPrice}",
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = if (doc.discountedPrice == 0) EmeraldSuccess else Navy900
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            IconButton(
+                                                onClick = { viewModel.toggleEbookBookmark(doc.id) },
+                                                modifier = Modifier
+                                                    .size(30.dp)
+                                                    .testTag("lib_bookmark_pdf_${doc.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isDocBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                                    contentDescription = "Bookmark PDF",
+                                                    tint = if (isDocBookmarked) SaffronGold else Color(0xFF94A3B8),
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
                                     }
 
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -830,56 +868,355 @@ fun LibraryScreen(
                 }
 
                 4 -> {
-                    // Bookmarks Tab
-                    if (uiState.bookmarkedChapters.isEmpty()) {
+                    // Bookmarks Tab — Displays Bookmarked E-Books, Bookmarked PDF Documents & Saved Chapters
+                    val allSavedIds = uiState.bookmarkedEbookIds + uiState.wishlistIds
+                    val bookmarkedEbooks = uiState.customStudyItems.filter { item ->
+                        allSavedIds.contains(item.id)
+                    }
+                    val bookmarkedDocs = uiState.uploadedDocuments.filter { doc ->
+                        allSavedIds.contains(doc.id)
+                    }
+
+                    if (bookmarkedEbooks.isEmpty() && bookmarkedDocs.isEmpty() && uiState.bookmarkedChapters.isEmpty()) {
                         item {
                             EmptyLibraryState(
-                                message = if (isHi) "अभी कोई अध्याय बुकमार्क नहीं किया गया है। ई-बुक पढ़ते समय बुकमार्क आइकन पर टैप करें।" else "No chapters bookmarked yet. Tap the bookmark icon while reading an e-book.",
-                                onBrowse = { viewModel.navigateTo(AppScreen.HOME) }
+                                message = if (isHi)
+                                    "अभी कोई ई-बुक या अध्याय बुकमार्क नहीं किया गया है। किसी भी ई-बुक कार्ड या रीडर में बुकमार्क (★) आइकन पर टैप करके अपनी पसंदीदा अध्ययन सामग्री यहाँ सेव करें।"
+                                else
+                                    "No E-Books or chapters bookmarked yet. Tap the bookmark icon on any E-Book card or inside the Reader to save your favorite study materials here.",
+                                buttonLabel = if (isHi) "ई-बुक्स ब्राउज़ करें" else "Browse E-Books",
+                                onBrowse = { selectedTabIndex = 0 }
                             )
                         }
                     } else {
-                        items(uiState.bookmarkedChapters.toList()) { key ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                shape = RoundedCornerShape(10.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
-                            ) {
-                                Row(
+                        // 1. Saved Favorite E-Books & Study Materials
+                        if (bookmarkedEbooks.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = if (isHi)
+                                        "बुकमार्क की गई पसंदीदा ई-बुक्स (${bookmarkedEbooks.size}):"
+                                    else
+                                        "Saved Favorite E-Books (${bookmarkedEbooks.size}):",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900,
+                                    modifier = Modifier.padding(vertical = 6.dp)
+                                )
+                            }
+
+                            items(bookmarkedEbooks) { book ->
+                                val isOfflineCached = uiState.isEbookCachedOffline(book.id)
+                                Card(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                        .padding(vertical = 5.dp)
+                                        .testTag("bookmarked_ebook_card_${book.id}"),
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.Bookmark,
-                                            contentDescription = null,
-                                            tint = SaffronGold,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
+                                    Column(modifier = Modifier.padding(14.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Bookmark,
+                                                    contentDescription = null,
+                                                    tint = SaffronGold,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = book.seriesName,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = SaffronGold
+                                                )
+                                            }
+
+                                            IconButton(
+                                                onClick = { viewModel.toggleEbookBookmark(book.id) },
+                                                modifier = Modifier
+                                                    .size(30.dp)
+                                                    .testTag("remove_bookmarked_ebook_${book.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Remove Bookmark",
+                                                    tint = Color(0xFFEF4444),
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+
                                         Text(
-                                            text = if (isHi) "सेव किया गया अध्याय ($key)" else "Saved Chapter ($key)",
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            text = if (isHi) book.hindiTitle else book.title,
+                                            fontSize = 14.5.sp,
+                                            fontWeight = FontWeight.Bold,
                                             color = Navy900
                                         )
-                                    }
+                                        Text(
+                                            text = "${book.totalPagesOrTests} • ${book.medium} • ${book.edition}",
+                                            fontSize = 11.5.sp,
+                                            color = Color(0xFF64748B),
+                                            modifier = Modifier.padding(top = 2.dp)
+                                        )
 
-                                    Button(
-                                        onClick = {
-                                            val firstBook = uiState.customStudyItems.firstOrNull { it.type == ContentType.EBOOK }
-                                            if (firstBook != null) viewModel.openReader(firstBook)
-                                        },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Navy900),
-                                        shape = RoundedCornerShape(6.dp),
-                                        modifier = Modifier.height(32.dp)
+                                        Spacer(modifier = Modifier.height(10.dp))
+
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Button(
+                                                onClick = { viewModel.openReader(book, 0) },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(38.dp)
+                                                    .testTag("open_bookmarked_ebook_${book.id}"),
+                                                colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                                shape = RoundedCornerShape(8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.AutoStories,
+                                                    contentDescription = null,
+                                                    tint = SaffronGold,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Text(
+                                                    text = if (isHi) "अभी पढ़ें (Read)" else "Read E-Book",
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White
+                                                )
+                                            }
+
+                                            Button(
+                                                onClick = { viewModel.cacheStudyItemForOffline(book) },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(38.dp),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = if (isOfflineCached) EmeraldSuccess else SaffronGold
+                                                ),
+                                                shape = RoundedCornerShape(8.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isOfflineCached) Icons.Default.CheckCircle else Icons.Default.Download,
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                Spacer(modifier = Modifier.width(5.dp))
+                                                Text(
+                                                    text = if (isOfflineCached) {
+                                                        if (isHi) "ऑफलाइन सेव है" else "Offline Ready"
+                                                    } else {
+                                                        if (isHi) "ऑफलाइन सेव" else "Save Offline"
+                                                    },
+                                                    fontSize = 11.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 2. Bookmarked Uploaded PDF Documents
+                        if (bookmarkedDocs.isNotEmpty()) {
+                            item {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = if (isHi)
+                                        "बुकमार्क किए गए पीडीएफ नोट्स (${bookmarkedDocs.size}):"
+                                    else
+                                        "Bookmarked PDF Notes (${bookmarkedDocs.size}):",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                            }
+
+                            items(bookmarkedDocs) { doc ->
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp)
+                                        .testTag("bookmarked_pdf_card_${doc.id}"),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text(if (isHi) "खोलें" else "Open", fontSize = 11.sp, color = Color.White)
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = if (isHi) doc.hindiTitle else doc.title,
+                                                fontSize = 13.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Navy900
+                                            )
+                                            Text(
+                                                text = "${doc.pageCount} Pages • ${doc.fileSizeFormatted}",
+                                                fontSize = 11.sp,
+                                                color = Color(0xFF64748B)
+                                            )
+                                        }
+
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Button(
+                                                onClick = { viewModel.openPdfForReading(doc) },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                                shape = RoundedCornerShape(6.dp),
+                                                modifier = Modifier.height(32.dp)
+                                            ) {
+                                                Text(if (isHi) "पढ़ें" else "Read", fontSize = 11.sp, color = Color.White)
+                                            }
+                                            IconButton(
+                                                onClick = { viewModel.toggleEbookBookmark(doc.id) },
+                                                modifier = Modifier.size(32.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Remove PDF Bookmark",
+                                                    tint = Color(0xFFEF4444),
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // 3. Saved Individual Bookmarked Chapters
+                        if (uiState.bookmarkedChapters.isNotEmpty()) {
+                            item {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text(
+                                    text = if (isHi)
+                                        "बुकमार्क किए गए अध्याय (${uiState.bookmarkedChapters.size}):"
+                                    else
+                                        "Bookmarked Reading Chapters (${uiState.bookmarkedChapters.size}):",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900,
+                                    modifier = Modifier.padding(vertical = 4.dp)
+                                )
+                            }
+
+                            items(uiState.bookmarkedChapters.toList()) { key ->
+                                val itemIdPart = key.substringBeforeLast("_", key)
+                                val chapterIdxPart = key.substringAfterLast("_", "0").toIntOrNull() ?: 0
+                                val matchedBook = uiState.customStudyItems.firstOrNull { it.id == itemIdPart }
+                                val matchedDoc = uiState.uploadedDocuments.firstOrNull { it.id == itemIdPart }
+                                val chapterObj = matchedBook?.chapters?.getOrNull(chapterIdxPart)
+                                val displayBookTitle = when {
+                                    matchedBook != null -> if (isHi) matchedBook.hindiTitle else matchedBook.title
+                                    matchedDoc != null -> if (isHi) matchedDoc.hindiTitle else matchedDoc.title
+                                    else -> itemIdPart
+                                }
+                                val displayChapterTitle = when {
+                                    chapterObj != null -> if (isHi) {
+                                        "अध्याय ${chapterObj.chapterNumber}: ${chapterObj.hindiTitle}"
+                                    } else {
+                                        "Chapter ${chapterObj.chapterNumber}: ${chapterObj.title}"
+                                    }
+                                    else -> if (isHi) "अध्याय ${chapterIdxPart + 1}" else "Chapter ${chapterIdxPart + 1}"
+                                }
+
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 4.dp)
+                                        .testTag("bookmarked_chapter_card_$key"),
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Bookmark,
+                                                contentDescription = null,
+                                                tint = SaffronGold,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Column {
+                                                Text(
+                                                    text = displayBookTitle,
+                                                    fontSize = 12.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Navy900,
+                                                    maxLines = 1
+                                                )
+                                                Text(
+                                                    text = displayChapterTitle,
+                                                    fontSize = 11.sp,
+                                                    color = Color(0xFF64748B),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Button(
+                                                onClick = {
+                                                    when {
+                                                        matchedBook != null -> viewModel.openReader(matchedBook, chapterIdxPart)
+                                                        matchedDoc != null -> viewModel.openPdfForReading(matchedDoc)
+                                                        else -> {
+                                                            val firstBook = uiState.customStudyItems.firstOrNull { it.type == ContentType.EBOOK }
+                                                            if (firstBook != null) viewModel.openReader(firstBook, 0)
+                                                        }
+                                                    }
+                                                },
+                                                colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                                shape = RoundedCornerShape(6.dp),
+                                                modifier = Modifier
+                                                    .height(32.dp)
+                                                    .testTag("open_bookmarked_chapter_$key")
+                                            ) {
+                                                Text(if (isHi) "खोलें" else "Open", fontSize = 11.sp, color = Color.White)
+                                            }
+
+                                            IconButton(
+                                                onClick = { viewModel.removeChapterBookmark(key) },
+                                                modifier = Modifier
+                                                    .size(30.dp)
+                                                    .testTag("remove_bookmarked_chapter_$key")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Remove Chapter Bookmark",
+                                                    tint = Color(0xFFEF4444),
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }

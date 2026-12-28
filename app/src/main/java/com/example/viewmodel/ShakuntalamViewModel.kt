@@ -70,6 +70,7 @@ data class ShakuntalamUiState(
     val readerFontSizeSp: Int = 16,
     val readerTheme: ReaderTheme = ReaderTheme.LIGHT,
     val bookmarkedChapters: Set<String> = emptySet(), // itemId_chapterIndex
+    val bookmarkedEbookIds: Set<String> = emptySet(), // Whole E-Book or PDF IDs bookmarked to My Library
 
     // Test Series Engine state (Last 5 Years PYQ Analysis & Bilingual Engine)
     val activeTest: MockTest = PyqTestBankData.upscPyqTest,
@@ -219,8 +220,8 @@ data class ShakuntalamUiState(
     val toastMessage: String? = null,
     val showAboutDialog: Boolean = false,
 
-    // Netflix-Style All-Access Subscription State (₹9/Month for 30 days & ₹99/Year for 365 days)
-    val subscriptionPlanCode: String = "NONE", // "NONE", "MONTHLY_9", "YEARLY_99"
+    // All-Access Subscription State (New Year 85% OFF: ₹19/Month for 30 days & ₹199/Year for 365 days)
+    val subscriptionPlanCode: String = "NONE", // "NONE", "MONTHLY_9" (₹19), "YEARLY_99" (₹199), "LIFETIME_399"
     val subscriptionStartEpochMillis: Long = 0L,
     val subscriptionExpiryEpochMillis: Long = 0L,
     val isSubscriptionActive: Boolean = false
@@ -720,6 +721,9 @@ data class ShakuntalamUiState(
     fun isEbookCachedOffline(itemId: String): Boolean =
         cachedOfflineEbooks.any { it.itemId == itemId }
 
+    fun isEbookBookmarked(itemId: String): Boolean =
+        bookmarkedEbookIds.contains(itemId) || wishlistIds.contains(itemId)
+
     fun isTestCachedOffline(testId: String): Boolean =
         cachedOfflineTests.any { it.testId == testId }
 
@@ -1118,7 +1122,7 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
             null
         }
 
-        // Restore Netflix-style All-Access Subscription (₹9/Month or ₹99/Year) & check auto-expiry
+        // Restore All-Access Subscription (New Year 85% OFF: ₹19/Month or ₹199/Year) & check auto-expiry
         val savedSubPlan = prefs.getString("subscription_plan_code", "NONE") ?: "NONE"
         val savedSubStart = prefs.getLong("subscription_start_epoch_millis", 0L)
         val savedSubExpiry = prefs.getLong("subscription_expiry_epoch_millis", 0L)
@@ -1374,11 +1378,11 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
         val newPurchased = state.cartItems.map { it.studyItem.id }.toSet()
         val sig = com.example.security.SecurityManager.generateSecuritySignature("$receiptNumber:${state.paymentGatewayAmount}:${state.ownerUpiId}")
         when (state.paymentGatewayAmount) {
-            9 -> subscribeToPlan("MONTHLY_9")
-            99 -> subscribeToPlan("YEARLY_99")
+            19, 9 -> subscribeToPlan("MONTHLY_9")
+            199, 99 -> subscribeToPlan("YEARLY_99")
             399 -> subscribeToPlan("LIFETIME_399")
         }
-        val isSubscriptionPayment = state.paymentGatewayAmount == 9 || state.paymentGatewayAmount == 99 || state.paymentGatewayAmount == 399
+        val isSubscriptionPayment = state.paymentGatewayAmount in setOf(9, 19, 99, 199, 399)
         _uiState.update {
             it.copy(
                 isPaymentGatewayOpen = false,
@@ -1407,22 +1411,22 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
                 amount = 399,
                 title = if (isHi) "शकुंतलम लाइफटाइम पास (₹399 • 10 वर्ष सभी एग्जाम्स)" else "Shakuntalam Lifetime All-Access Pass (₹399)"
             )
-            "YEARLY_99", "YEARLY", "99", "ANNUAL" -> openPaymentGateway(
-                amount = 99,
-                title = if (isHi) "शकुंतलम वार्षिक पास (₹99/वर्ष • 365 दिन सभी एग्जाम्स)" else "Shakuntalam Yearly All-Access Pass (₹99/Year)"
+            "YEARLY_99", "YEARLY_199", "YEARLY", "99", "199", "ANNUAL" -> openPaymentGateway(
+                amount = 199,
+                title = if (isHi) "शकुंतलम वार्षिक पास (₹199/वर्ष • 85% न्यू ईयर छूट • मूल मूल्य ₹1,329)" else "Shakuntalam Yearly Pass (₹199/Year • 85% New Year OFF • MRP ₹1,329)"
             )
             else -> openPaymentGateway(
-                amount = 9,
-                title = if (isHi) "शकुंतलम मासिक पास (₹9/माह • 30 दिन सभी एग्जाम्स)" else "Shakuntalam Monthly All-Access Pass (₹9/Month)"
+                amount = 19,
+                title = if (isHi) "शकुंतलम मासिक पास (₹19/माह • 85% न्यू ईयर छूट • मूल मूल्य ₹129)" else "Shakuntalam Monthly Pass (₹19/Month • 85% New Year OFF • MRP ₹129)"
             )
         }
     }
 
     /**
-     * Activates a Netflix-style All-Access Subscription Plan:
-     *  - "MONTHLY_9": ₹9 / Month (30 days validity) — unlocks all Test Series & Paid Sections for 1 month.
-     *  - "YEARLY_99": ₹99 / Year (365 days validity) — unlocks all Test Series & Paid Sections for 1 year.
-     *  - "LIFETIME_399": ₹399 / Lifetime (3650 days validity) — unlocks all Test Series & Paid Sections for 10 years.
+     * Activates a Shakuntalam All-Access Subscription Plan:
+     *  - "MONTHLY_9": ₹19 / Month (MRP ₹129 • 85% New Year OFF, 30 days validity)
+     *  - "YEARLY_99": ₹199 / Year (MRP ₹1,329 • 85% New Year OFF, 365 days validity)
+     *  - "LIFETIME_399": ₹399 / Lifetime (3650 days validity)
      */
     fun subscribeToPlan(
         planCode: String,
@@ -1451,8 +1455,8 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
         val isHi = _uiState.value.selectedLanguage == AppLanguage.HINDI
         val feedback = when (normalizedPlan) {
             "LIFETIME_399" -> if (isHi) "₹399 लाइफटाइम ऑल-एक्सेस पास सक्रिय! सभी परीक्षाओं के टेस्ट अनलॉक हो गए।" else "₹399 Lifetime All-Access Pass Activated! All Exams Unlocked."
-            "YEARLY_99" -> if (isHi) "₹99 वार्षिक ऑल-एक्सेस पास (365 दिन) सक्रिय! सभी परीक्षाओं के टेस्ट अनलॉक हो गए।" else "₹99 Yearly All-Access Pass (365 Days) Activated! All Exams Unlocked."
-            else -> if (isHi) "₹9 मासिक ऑल-एक्सेस पास (30 दिन) सक्रिय! सभी परीक्षाओं के टेस्ट अनलॉक हो गए।" else "₹9 Monthly All-Access Pass (30 Days) Activated! All Exams Unlocked."
+            "YEARLY_99" -> if (isHi) "₹199 वार्षिक ऑल-एक्सेस पास (365 दिन • 85% न्यू ईयर छूट) सक्रिय! सभी परीक्षाओं के टेस्ट अनलॉक हो गए।" else "₹199 Yearly All-Access Pass (365 Days • 85% New Year OFF) Activated! All Exams Unlocked."
+            else -> if (isHi) "₹19 मासिक ऑल-एक्सेस पास (30 दिन • 85% न्यू ईयर छूट) सक्रिय! सभी परीक्षाओं के टेस्ट अनलॉक हो गए।" else "₹19 Monthly All-Access Pass (30 Days • 85% New Year OFF) Activated! All Exams Unlocked."
         }
 
         _uiState.update {
@@ -1577,9 +1581,9 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
                 purchasedItemIds = setOf("upsc_mod_history"),
                 examTestSeriesModeMap = relockedModeMap,
                 toastMessage = if (isHi)
-                    "आपका सब्सक्रिप्शन समाप्त हो गया है। पेड सेक्शन पुनः लॉक कर दिया गया है (₹9/माह या ₹99/वर्ष से नवीनीकरण करें)।"
+                    "आपका सब्सक्रिप्शन समाप्त हो गया है। पेड सेक्शन पुनः लॉक कर दिया गया है (₹19/माह या ₹199/वर्ष से नवीनीकरण करें)।"
                 else
-                    "Your subscription has expired. Paid sections are now locked (Renew at ₹9/Month or ₹99/Year)."
+                    "Your subscription has expired. Paid sections are now locked (Renew at ₹19/Month or ₹199/Year)."
             )
         }
 
@@ -2409,10 +2413,80 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
         val key = "${itemId}_$chapterIndex"
         _uiState.update { current ->
             val set = current.bookmarkedChapters.toMutableSet()
-            if (set.contains(key)) set.remove(key) else set.add(key)
+            val ebookSet = current.bookmarkedEbookIds.toMutableSet()
+            val wishlistSet = current.wishlistIds.toMutableSet()
+            if (set.contains(key)) {
+                set.remove(key)
+            } else {
+                set.add(key)
+                // Also ensure the parent E-Book is saved in My Library Bookmarks
+                ebookSet.add(itemId)
+                wishlistSet.add(itemId)
+            }
             current.copy(
                 bookmarkedChapters = set,
-                toastMessage = if (set.contains(key)) "अध्याय बुकमार्क किया गया (Bookmarked)" else "बुकमार्क हटाया गया"
+                bookmarkedEbookIds = ebookSet,
+                wishlistIds = wishlistSet,
+                toastMessage = if (set.contains(key)) {
+                    if (current.selectedLanguage == AppLanguage.HINDI)
+                        "अध्याय व ई-बुक 'मेरी लाइब्रेरी → बुकमार्क' में सेव किए गए"
+                    else
+                        "Chapter & E-Book saved to My Library → Bookmarks"
+                } else {
+                    if (current.selectedLanguage == AppLanguage.HINDI)
+                        "अध्याय बुकमार्क हटाया गया"
+                    else
+                        "Chapter bookmark removed"
+                }
+            )
+        }
+    }
+
+    /**
+     * Bookmark or unbookmark an entire E-Book / PDF study material so users can save their
+     * favorite study materials directly to the 'My Library' section for easy access.
+     */
+    fun toggleEbookBookmark(itemId: String) {
+        _uiState.update { current ->
+            val ebookSet = current.bookmarkedEbookIds.toMutableSet()
+            val wishlistSet = current.wishlistIds.toMutableSet()
+            val isCurrentlyBookmarked = ebookSet.contains(itemId) || wishlistSet.contains(itemId)
+            if (isCurrentlyBookmarked) {
+                ebookSet.remove(itemId)
+                wishlistSet.remove(itemId)
+            } else {
+                ebookSet.add(itemId)
+                wishlistSet.add(itemId)
+            }
+            val nowBookmarked = ebookSet.contains(itemId)
+            current.copy(
+                bookmarkedEbookIds = ebookSet,
+                wishlistIds = wishlistSet,
+                toastMessage = if (nowBookmarked) {
+                    if (current.selectedLanguage == AppLanguage.HINDI)
+                        "✓ ई-बुक 'मेरी लाइब्रेरी → बुकमार्क' में सेव की गई!"
+                    else
+                        "✓ E-Book bookmarked to My Library!"
+                } else {
+                    if (current.selectedLanguage == AppLanguage.HINDI)
+                        "ई-बुक बुकमार्क से हटाई गई"
+                    else
+                        "Removed from My Library Bookmarks"
+                }
+            )
+        }
+    }
+
+    fun removeChapterBookmark(bookmarkKey: String) {
+        _uiState.update { current ->
+            val set = current.bookmarkedChapters.toMutableSet()
+            set.remove(bookmarkKey)
+            current.copy(
+                bookmarkedChapters = set,
+                toastMessage = if (current.selectedLanguage == AppLanguage.HINDI)
+                    "अध्याय बुकमार्क हटाया गया"
+                else
+                    "Chapter bookmark removed"
             )
         }
     }
@@ -3583,14 +3657,7 @@ class ShakuntalamViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun toggleWishlist(itemId: String) {
-        _uiState.update { current ->
-            val set = current.wishlistIds.toMutableSet()
-            if (set.contains(itemId)) set.remove(itemId) else set.add(itemId)
-            current.copy(
-                wishlistIds = set,
-                toastMessage = if (set.contains(itemId)) "विशलिस्ट में जोड़ा गया" else "विशलिस्ट से हटाया गया"
-            )
-        }
+        toggleEbookBookmark(itemId)
     }
 
     fun toggleAboutDialog(show: Boolean) {

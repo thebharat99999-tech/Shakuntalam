@@ -100,27 +100,17 @@ fun ShakuntalamBottomNav(
                 modifier = Modifier.testTag("nav_home")
             )
 
-            // 2. Library Tab (Primary Requested Tab)
+            // 2. Library Tab
             val isLibrarySelected = currentScreen == AppScreen.LIBRARY
             NavigationBarItem(
                 selected = isLibrarySelected,
                 onClick = { onNavigate(AppScreen.LIBRARY) },
                 icon = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        ShakuntalamBrandCrestBadge(
-                            size = 14.dp,
-                            showGlowRing = isLibrarySelected
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Icon(
-                            imageVector = if (isLibrarySelected) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                            contentDescription = if (isHi) "लाइब्रेरी" else "Library",
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = if (isLibrarySelected) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isHi) "लाइब्रेरी" else "Library",
+                        modifier = Modifier.size(22.dp)
+                    )
                 },
                 label = {
                     Text(
@@ -135,27 +125,17 @@ fun ShakuntalamBottomNav(
                 modifier = Modifier.testTag("nav_library")
             )
 
-            // 3. Test Series Tab (Primary Requested Tab)
+            // 3. Test Series Tab
             val isTestSeriesSelected = currentScreen == AppScreen.TEST_SERIES
             NavigationBarItem(
                 selected = isTestSeriesSelected,
                 onClick = { onNavigate(AppScreen.TEST_SERIES) },
                 icon = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        ShakuntalamBrandCrestBadge(
-                            size = 14.dp,
-                            showGlowRing = isTestSeriesSelected
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Icon(
-                            imageVector = if (isTestSeriesSelected) Icons.Filled.Quiz else Icons.Outlined.Quiz,
-                            contentDescription = if (isHi) "टेस्ट सीरीज़" else "Test Series",
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = if (isTestSeriesSelected) Icons.Filled.Quiz else Icons.Outlined.Quiz,
+                        contentDescription = if (isHi) "टेस्ट सीरीज़" else "Test Series",
+                        modifier = Modifier.size(22.dp)
+                    )
                 },
                 label = {
                     Text(
@@ -179,7 +159,7 @@ fun ShakuntalamBottomNav(
                     Icon(
                         imageVector = if (isExplorerSelected) Icons.Filled.Category else Icons.Outlined.Category,
                         contentDescription = if (isHi) "परीक्षाएं" else "Exams",
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 },
                 label = {
@@ -195,27 +175,17 @@ fun ShakuntalamBottomNav(
                 modifier = Modifier.testTag("nav_explorer")
             )
 
-            // 5. Profile Tab (Primary Requested Tab)
+            // 5. Profile Tab
             val isProfileSelected = currentScreen == AppScreen.PROFILE
             NavigationBarItem(
                 selected = isProfileSelected,
                 onClick = { onNavigate(AppScreen.PROFILE) },
                 icon = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        ShakuntalamBrandCrestBadge(
-                            size = 14.dp,
-                            showGlowRing = isProfileSelected
-                        )
-                        Spacer(modifier = Modifier.width(3.dp))
-                        Icon(
-                            imageVector = if (isProfileSelected) Icons.Filled.Person else Icons.Outlined.Person,
-                            contentDescription = if (isHi) "प्रोफाइल" else "Profile",
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
+                    Icon(
+                        imageVector = if (isProfileSelected) Icons.Filled.Person else Icons.Outlined.Person,
+                        contentDescription = if (isHi) "प्रोफाइल" else "Profile",
+                        modifier = Modifier.size(22.dp)
+                    )
                 },
                 label = {
                     Text(

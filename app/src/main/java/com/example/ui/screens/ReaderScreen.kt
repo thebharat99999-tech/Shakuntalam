@@ -145,8 +145,10 @@ fun ReaderScreen(
 
     val currentChapterIndex = uiState.currentChapterIndex.coerceIn(0, chapters.size - 1)
     val chapter = chapters[currentChapterIndex]
-    val bookmarkKey = "${uploadedDoc?.id ?: item?.id ?: "doc"}_$currentChapterIndex"
+    val activeItemId = uploadedDoc?.id ?: item?.id ?: "doc"
+    val bookmarkKey = "${activeItemId}_$currentChapterIndex"
     val isBookmarked = uiState.bookmarkedChapters.contains(bookmarkKey)
+    val isEbookSavedToLibrary = uiState.isEbookBookmarked(activeItemId)
 
     // Reader styling based on theme
     val (bgColor, textColor, cardBg) = when (uiState.readerTheme) {
@@ -233,12 +235,15 @@ fun ReaderScreen(
                             )
                         }
 
-                        // Bookmark button
-                        IconButton(onClick = { viewModel.toggleBookmark(uploadedDoc?.id ?: item?.id ?: "doc", currentChapterIndex) }) {
+                        // Bookmark button (Bookmarks both current chapter & saves E-Book to My Library)
+                        IconButton(
+                            onClick = { viewModel.toggleBookmark(activeItemId, currentChapterIndex) },
+                            modifier = Modifier.testTag("reader_bookmark_button")
+                        ) {
                             Icon(
-                                imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                contentDescription = "Bookmark",
-                                tint = if (isBookmarked) SaffronGold else Color.White
+                                imageVector = if (isBookmarked || isEbookSavedToLibrary) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                                contentDescription = "Bookmark to My Library",
+                                tint = if (isBookmarked || isEbookSavedToLibrary) SaffronGold else Color.White
                             )
                         }
                     }

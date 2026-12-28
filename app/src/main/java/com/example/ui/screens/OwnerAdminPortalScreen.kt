@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -76,6 +77,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -129,7 +131,7 @@ fun OwnerAdminPortalScreen(
     var bookForFullEdit by remember { mutableStateOf<StudyItem?>(null) }
 
     // STRICT OWNER-ONLY LOCK GUARD:
-    // If any student navigates here without verifying as Owner (thebharat99999@gmail.com / 6396817525 + PIN 2525),
+    // If any student navigates here without verifying as Owner (thebharat99999@gmail.com / 6396817525 via OTP),
     // show the strict Owner Lock Screen and prevent access to admin controls.
     if (!com.example.ui.components.HeaderLogoSuperMenuState.isOwnerUnlocked) {
         Scaffold(
@@ -350,14 +352,283 @@ fun OwnerAdminPortalScreen(
             }
         }
     ) { innerPadding ->
+        val context = LocalContext.current
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color(0xFFF8FAFC))
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("owner_dashboard_screen"),
             contentPadding = PaddingValues(bottom = 32.dp)
         ) {
+            // OWNER DASHBOARD: Two Clear Action Cards ('1. In-App Editor' & '2. AI Studio Link') + Owner Account Settings
+            item {
+                var ownerEmailDraft by remember(com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerEmail) {
+                    mutableStateOf(com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerEmail)
+                }
+                var ownerPhoneDraft by remember(com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerPhone) {
+                    mutableStateOf(com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerPhone)
+                }
+                var showCredentialEditor by remember { mutableStateOf(false) }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    // Action Card 1 & Action Card 2 Row/Column
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        // Card 1: 'In-App Editor' (Toggles local state edit mode)
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    com.example.ui.components.HeaderLogoSuperMenuState.toggleInAppEditorMode()
+                                }
+                                .testTag("owner_action_card_in_app_editor"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (com.example.ui.components.HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                                    Color(0xFFF0FDF4)
+                                } else {
+                                    Color.White
+                                }
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                2.dp,
+                                if (com.example.ui.components.HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                                    EmeraldSuccess
+                                } else {
+                                    Color(0xFFCBD5E1)
+                                }
+                            )
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(EmeraldSuccess),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Edit,
+                                            contentDescription = "In-App Editor",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(
+                                                if (com.example.ui.components.HeaderLogoSuperMenuState.isInAppEditorModeEnabled) {
+                                                    EmeraldSuccess
+                                                } else {
+                                                    Color(0xFF64748B)
+                                                }
+                                            )
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = if (com.example.ui.components.HeaderLogoSuperMenuState.isInAppEditorModeEnabled) "EDIT: ON" else "EDIT: OFF",
+                                            fontSize = 8.5.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.White
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = if (isHi) "1. एडिट इन एप्लीकेशन" else "1. In-App Editor",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900
+                                )
+                                Text(
+                                    text = if (isHi) {
+                                        "ऐप में सीधे डॉक्यूमेंट अपलोड/डिलीट, टेस्ट व कीमतें एडिट करें"
+                                    } else {
+                                        "Toggle local edit modes for PDFs, Tests, Qs & Prices"
+                                    },
+                                    fontSize = 10.5.sp,
+                                    color = Color(0xFF475569),
+                                    lineHeight = 14.sp
+                                )
+                            }
+                        }
+
+                        // Card 2: 'AI Studio Link' (Triggers external intent to AI Studio platform)
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    runCatching {
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(com.example.ui.components.HeaderLogoSuperMenuState.AI_STUDIO_EXTERNAL_URL)
+                                        ).apply {
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        }
+                                        context.startActivity(intent)
+                                    }
+                                }
+                                .testTag("owner_action_card_ai_studio_link"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                            border = androidx.compose.foundation.BorderStroke(2.dp, SaffronGold)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(Navy900),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Lightbulb,
+                                            contentDescription = "AI Studio Link",
+                                            tint = SaffronGold,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(Navy900)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = "AI STUDIO ↗",
+                                            fontSize = 8.5.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = SaffronGold
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = if (isHi) "2. AI Studio लिंक" else "2. AI Studio Link",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Navy900
+                                )
+                                Text(
+                                    text = if (isHi) {
+                                        "सीधे AI Studio खोलें और Gemini कमांड से लाइव अपडेट करें"
+                                    } else {
+                                        "Open AI Studio platform via external intent & auto-sync"
+                                    },
+                                    fontSize = 10.5.sp,
+                                    color = Color(0xFF475569),
+                                    lineHeight = 14.sp
+                                )
+                            }
+                        }
+                    }
+
+                    // Owner Verified Bar + Option to change Owner Email / Phone in the future
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (isHi) {
+                                            "✓ OTP वेरिफाइड ओनर: ${com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerEmail} • ${com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerPhone}"
+                                        } else {
+                                            "✓ OTP Verified Owner: ${com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerEmail} • ${com.example.ui.components.HeaderLogoSuperMenuState.authorizedOwnerPhone}"
+                                        },
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = EmeraldSuccess
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { showCredentialEditor = !showCredentialEditor },
+                                    modifier = Modifier.testTag("toggle_owner_credential_editor_btn")
+                                ) {
+                                    Text(
+                                        text = if (isHi) "ईमेल/फोन बदलें" else "Change Email/Phone",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Navy900
+                                    )
+                                }
+                            }
+
+                            AnimatedVisibility(visible = showCredentialEditor) {
+                                Column(modifier = Modifier.padding(top = 8.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        OutlinedTextField(
+                                            value = ownerEmailDraft,
+                                            onValueChange = { ownerEmailDraft = it },
+                                            label = { Text(if (isHi) "ओनर ईमेल" else "Owner Email", fontSize = 10.5.sp) },
+                                            singleLine = true,
+                                            modifier = Modifier.weight(1.2f).testTag("portal_owner_email_input")
+                                        )
+                                        OutlinedTextField(
+                                            value = ownerPhoneDraft,
+                                            onValueChange = { ownerPhoneDraft = it.filter { ch -> ch.isDigit() }.take(10) },
+                                            label = { Text(if (isHi) "ओनर फोन" else "Owner Phone", fontSize = 10.5.sp) },
+                                            singleLine = true,
+                                            modifier = Modifier.weight(0.8f).testTag("portal_owner_phone_input")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Button(
+                                        onClick = {
+                                            com.example.ui.components.HeaderLogoSuperMenuState.updateOwnerAuthorizedCredentials(
+                                                newOwnerEmail = ownerEmailDraft,
+                                                newOwnerPhone = ownerPhoneDraft,
+                                                isHi = isHi
+                                            )
+                                            showCredentialEditor = false
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Navy900),
+                                        shape = RoundedCornerShape(8.dp),
+                                        modifier = Modifier.fillMaxWidth().height(38.dp).testTag("portal_save_owner_credentials_btn")
+                                    ) {
+                                        Text(
+                                            text = if (isHi) "नया ओनर लॉगिन ईमेल व फोन सेव करें" else "Save Authorized Owner Email & Phone",
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = SaffronGold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+
             // Always-accessible 2030 Live Cloud Sync API Key & AI Studio Remote Publisher Panel
             if (selectedPortalTab == 2) {
                 item {

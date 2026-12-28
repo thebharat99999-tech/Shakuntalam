@@ -610,7 +610,7 @@ fun TestSeriesScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            // 0B. Testbook-Style 14-Exam Master Package Browser (50 Paid Tests: 20 FLT + 20 Sectional + 10 PYQ & Free Topic/Daily Quizzes)
+            // 0B. Shakuntalam 14-Exam Master Package Browser (50 Paid Tests: 20 FLT + 20 Sectional + 10 PYQ & Free Topic/Daily Quizzes)
             item {
                 var selectedHubExamKey by remember(test.categoryId) {
                     val cat = test.categoryId.lowercase()
@@ -692,7 +692,7 @@ fun TestSeriesScreen(
 
                     if (isMasterHubExpanded) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        com.example.ui.components.AllIndiaTestbookSuperHubAndFreeNotesSection(
+                        com.example.ui.components.AllIndiaShakuntalamSuperHubAndFreeNotesSection(
                             selectedExamKey = selectedHubExamKey,
                             isHi = isHi,
                             onSelectExamKey = { key -> selectedHubExamKey = key },

@@ -64,7 +64,7 @@ import com.example.ui.theme.SaffronGold
 /**
  * Reactive bridge so every ExamPaidTestSeriesPanel and Free Test Hub across all exam sections
  * (UPSC, UPPCS, UKPSC, BPSC, UPSSSC, UKSSSC, SSC, IIT JEE/JE, NEET, UGC NET, TET, Banking, Railways)
- * reflects the live ₹9/Month, ₹99/Year & ₹399/Lifetime All-Access Subscription status and can launch
+ * reflects the live ₹19/Month, ₹199/Year & ₹399/Lifetime (New Year 85% OFF) All-Access Subscription status and can launch
  * any Full-Length, Sectional, Topic-Wise, 5-Year PYQ, or Daily Practice test directly.
  */
 object SubscriptionPassStateBridge {
@@ -84,7 +84,7 @@ object SubscriptionPassStateBridge {
 /**
  * Unified Professional EdTech Dual-Tab Selector & Paid/Free Series Switcher.
  * Directly under each Exam Name, provides:
- *   1. पेड टेस्ट सीरीज़ (Paid Test Series — ₹9/Month, ₹99/Year, ₹399/Lifetime All-Access)
+ *   1. पेड टेस्ट सीरीज़ (Paid Test Series — ₹19/Month, ₹199/Year, ₹399/Lifetime All-Access • New Year 85% OFF)
  *   2. फ्री टेस्ट सीरीज़ (Free Test Series — Daily, Practice, Topic-Wise, Subject-Wise & PYQ)
  */
 @Composable
@@ -134,7 +134,7 @@ fun ExamPaidFreeDualTabs(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Option 1: 1. पेड टेस्ट सीरीज़ (Paid Test Series — ₹9/Mo, ₹99/Yr, ₹399/Life)
+            // Option 1: 1. पेड टेस्ट सीरीज़ (Paid Test Series — ₹19/Mo, ₹199/Yr, ₹399/Life)
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -172,7 +172,7 @@ fun ExamPaidFreeDualTabs(
                     Spacer(modifier = Modifier.width(7.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isHi) "1. पेड टेस्ट सीरीज़ (₹9/माह)" else "1. Paid Series (₹9/Mo)",
+                            text = if (isHi) "1. पेड टेस्ट सीरीज़ (₹19/माह)" else "1. Paid Series (₹19/Mo)",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = if (isPaidSelected) EdTechProColors.ChampagneGold else Color.White,
@@ -259,7 +259,7 @@ fun ExamPaidFreeDualTabs(
  * Displays the complete Paid Test Series Full Package for an exam when the user selects
  * "1. पेड टेस्ट सीरीज़ (Paid Test Series)".
  * Includes:
- * - 3-Tier Subscription Pass Gate (₹9/Month, ₹99/Year, ₹399/Lifetime) — Paid tests unlock ONLY after payment deduction!
+ * - 3-Tier Subscription Pass Gate (New Year 85% OFF: ₹19/Month, ₹199/Year, ₹399/Lifetime) — Paid tests unlock ONLY after payment deduction!
  * - 5-Tab Exam Package Selector:
  *     1. Full-Length Tests (फुल लेंथ टेस्ट)
  *     2. Sectional / Subject Tests (सेक्शनल टेस्ट)
@@ -323,7 +323,7 @@ fun ExamPaidTestSeriesPanel(
             .padding(top = 10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // 1. All-Access Subscription Gate Header (₹9/Month, ₹99/Year & ₹399/Lifetime)
+        // 1. All-Access Subscription Gate Header (New Year 85% OFF: ₹19/Month, ₹199/Year & ₹399/Lifetime)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -351,9 +351,9 @@ fun ExamPaidTestSeriesPanel(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (isHi)
-                                "$examTitleHi — फुल पैकेज पेड टेस्ट सीरीज़ (₹9/माह • ₹99/वर्ष • ₹399 आजीवन)"
+                                "$examTitleHi — न्यू ईयर 85% छूट पेड टेस्ट सीरीज़ (₹19/माह • ₹199/वर्ष)"
                             else
-                                "$examTitleEn — Full Package Paid Series (₹9/Mo • ₹99/Yr • ₹399 Life)",
+                                "$examTitleEn — New Year 85% OFF Paid Series (₹19/Mo • ₹199/Yr)",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = EdTechProColors.ChampagneGold,
@@ -364,8 +364,8 @@ fun ExamPaidTestSeriesPanel(
                             text = if (isSubscriptionActive) {
                                 val planName = when (activePlanCode) {
                                     "LIFETIME_399" -> "₹399 Lifetime"
-                                    "YEARLY_99" -> "₹99/Year"
-                                    else -> "₹9/Month"
+                                    "YEARLY_99" -> "₹199/Year"
+                                    else -> "₹19/Month"
                                 }
                                 if (isHi)
                                     "✓ आपका $planName पास सक्रिय है ($remainingDays दिन शेष) • सभी फुल-लेंथ, सेक्शनल, टॉपिक व 5-वर्षीय PYQ अनलॉक!"
@@ -373,9 +373,9 @@ fun ExamPaidTestSeriesPanel(
                                     "✓ Your $planName Pass is ACTIVE ($remainingDays days left) • All FLT, Sectional, Topic & PYQ Tests Unlocked!"
                             } else {
                                 if (isHi)
-                                    "🔒 पेड सेक्शन लॉक है: ₹9 (1 माह), ₹99 (1 वर्ष) या ₹399 (लाइफटाइम) का भुगतान कटने पर सभी टेस्ट तुरंत खुल जाएंगे!"
+                                    "🎉 न्यू ईयर 85% छूट: ₹19/माह (मूल ₹129) या ₹199/वर्ष (मूल ₹1,329) से सभी पेड टेस्ट तुरंत अनलॉक करें!"
                                 else
-                                    "🔒 Paid Section Locked: Complete ₹9/Mo, ₹99/Yr or ₹399 Lifetime payment deduction to unlock all tests!"
+                                    "🎉 New Year 85% OFF: Unlock all tests at ₹19/Mo (MRP ₹129) or ₹199/Yr (MRP ₹1,329)!"
                             },
                             fontSize = 10.5.sp,
                             color = if (isSubscriptionActive) Color(0xFF6EE7B7) else Color(0xFFE2E8F0),
@@ -404,7 +404,7 @@ fun ExamPaidTestSeriesPanel(
                             .testTag("${examKey}_subscribe_9_monthly_btn")
                     ) {
                         Text(
-                            text = if (isHi) "₹9 / 1 माह" else "₹9 / Month",
+                            text = if (isHi) "₹19 / माह" else "₹19 / Mo",
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color.White,
@@ -423,7 +423,7 @@ fun ExamPaidTestSeriesPanel(
                             .testTag("${examKey}_subscribe_99_yearly_btn")
                     ) {
                         Text(
-                            text = if (isHi) "₹99 / 1 साल ★" else "₹99 / Year ★",
+                            text = if (isHi) "₹199 / साल ★" else "₹199 / Yr ★",
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Navy900,
@@ -495,7 +495,7 @@ fun ExamPaidTestSeriesPanel(
             )
         }
 
-        // 2. 5-Category Testbook-Style Full Package Selector Tabs:
+        // 2. 5-Category Shakuntalam Full Package Selector Tabs:
         //    [Full-Length Tests (20)] [Sectional Tests (20)] [Previous Year Papers (10)] [Topic-Wise Quizzes (15)] [Daily & Practice (4)]
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -724,7 +724,7 @@ fun ExamPaidTestSeriesPanel(
                                 text = if (isUnlocked) {
                                     if (isHi) "Start Test (टेस्ट दें)" else "Start Test"
                                 } else {
-                                    if (isHi) "₹9 से अनलॉक करें" else "Pay ₹9 to Unlock"
+                                    if (isHi) "₹19 से अनलॉक करें" else "Pay ₹19 to Unlock"
                                 },
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
@@ -785,7 +785,7 @@ fun ExamPaidTestSeriesPanel(
                                     text = if (isUnlocked) {
                                         if (isHi) "✓ अनलॉक (ALL-ACCESS)" else "✓ UNLOCKED"
                                     } else {
-                                        "₹9/MO • ₹99/YR • ₹399 LIFE"
+                                        "85% OFF • ₹19/MO • ₹199/YR"
                                     },
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -870,7 +870,7 @@ fun ExamPaidTestSeriesPanel(
                             } else {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = "₹9/Mo",
+                                        text = "₹19/Mo",
                                         fontSize = 14.5.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = SaffronGold,
@@ -879,7 +879,7 @@ fun ExamPaidTestSeriesPanel(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = "• ₹99/Yr • ₹399 Life",
+                                        text = "• ₹199/Yr • ₹399 Life",
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF67E8F9),
@@ -888,7 +888,7 @@ fun ExamPaidTestSeriesPanel(
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
-                                        text = "₹${item.originalPrice}",
+                                        text = "₹129",
                                         fontSize = 10.sp,
                                         color = Color(0xFF94A3B8),
                                         textDecoration = TextDecoration.LineThrough,
@@ -908,7 +908,7 @@ fun ExamPaidTestSeriesPanel(
                                     modifier = Modifier.height(34.dp)
                                 ) {
                                     Text(
-                                        text = if (isHi) "₹99/वर्ष" else "₹99/Yr",
+                                        text = if (isHi) "₹199/वर्ष" else "₹199/Yr",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = SaffronGold,
@@ -946,7 +946,7 @@ fun ExamPaidTestSeriesPanel(
                                     text = if (isUnlocked) {
                                         if (isHi) "टेस्ट दें" else "Start Test"
                                     } else {
-                                        if (isHi) "₹9/माह अनलॉक" else "Unlock ₹9/Mo"
+                                        if (isHi) "₹19/माह अनलॉक" else "Unlock ₹19/Mo"
                                     },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -989,13 +989,13 @@ fun ExamPaidTestSeriesPanel(
 }
 
 /**
- * Testbook-Beating Free Quiz & PYQ Hub + Free Shakuntalam Branded E-Book / PDF Notes Section
+ * Shakuntalam Free Quiz & PYQ Hub + Free Branded E-Book / PDF Notes Section
  * Displayed on the Home Dashboard so students can practice Free Daily Quizzes, Practice Quizzes,
  * Topic-Wise Quizzes (Indus Valley, Maurya, Gupta, Polity, DI Tables, JE, NEET), 5-Year PYQ Papers,
  * and download/read Free Shakuntalam Branded Notes PDFs for EVERY Indian exam!
  */
 @Composable
-fun AllIndiaTestbookSuperHubAndFreeNotesSection(
+fun AllIndiaShakuntalamSuperHubAndFreeNotesSection(
     selectedExamKey: String,
     isHi: Boolean,
     onSelectExamKey: (String) -> Unit,
@@ -1059,7 +1059,7 @@ fun AllIndiaTestbookSuperHubAndFreeNotesSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(1.5.dp, EdTechProColors.ElectricCyan, RoundedCornerShape(16.dp))
-                .testTag("all_india_testbook_super_hub_card"),
+                .testTag("all_india_shakuntalam_super_hub_card"),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = EdTechProColors.DeepRoyalNavy),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -1234,7 +1234,7 @@ fun AllIndiaTestbookSuperHubAndFreeNotesSection(
                                             .padding(horizontal = 5.dp, vertical = 1.5.dp)
                                     ) {
                                         Text(
-                                            text = if (!entry.isPaidOnly) "FREE QUIZ" else if (isUnlocked) "UNLOCKED" else "PAID ₹9 PASS",
+                                            text = if (!entry.isPaidOnly) "FREE QUIZ" else if (isUnlocked) "UNLOCKED" else "PAID ₹19 PASS",
                                             fontSize = 8.5.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (entry.isPaidOnly && !isUnlocked) Navy900 else Color.White
@@ -1280,7 +1280,7 @@ fun AllIndiaTestbookSuperHubAndFreeNotesSection(
                                     text = if (isUnlocked) {
                                         if (isHi) "Start ▶" else "Start ▶"
                                     } else {
-                                        if (isHi) "🔒 ₹9" else "🔒 ₹9"
+                                        if (isHi) "🔒 ₹19" else "🔒 ₹19"
                                     },
                                     fontSize = 10.5.sp,
                                     fontWeight = FontWeight.ExtraBold,

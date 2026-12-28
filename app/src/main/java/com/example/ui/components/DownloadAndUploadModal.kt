@@ -214,56 +214,65 @@ fun DownloadAndUploadModal(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Testbook Partner / Reference Link Card
-                val testbookPartnerUrl = "https://link.testbook.com/SkJ0aQI06zb?tbreferrer=SWTKLD"
+                // Shakuntalam Official Invite & Share Card
+                val shakuntalamShareUrl = publicUrl
+                val shakuntalamShareMessage = if (isHi) {
+                    "शकुंतलम (Shakuntalam) — UPSC, State PCS, SSC, UP Police, UPSSSC, Railways, Banking, NEET, JEE, UGC NET व TET के लिए 700+ द्विभाषी टेस्ट सीरीज़ और फ्री ई-बुक्स। न्यू ईयर 85% छूट: मात्र ₹19/माह या ₹199/वर्ष! अभी जुड़ें: $shakuntalamShareUrl"
+                } else {
+                    "Shakuntalam — 700+ Bilingual Mock Tests, PYQs & E-Books for UPSC, State PCS, SSC, UP Police, UPSSSC, Railways, Banking, NEET, JEE, UGC NET & TET. New Year 85% OFF: ₹19/Month or ₹199/Year! Join now: $shakuntalamShareUrl"
+                }
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("testbook_reference_link_card"),
+                        .testTag("shakuntalam_share_invite_card"),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF081C38)),
                     shape = RoundedCornerShape(10.dp)
                 ) {
-                    Column(modifier = Modifier.padding(10.dp)) {
+                    Column(modifier = Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            ShakuntalamBrandCrestBadge(size = 20.dp, showGlowRing = true)
-                            Spacer(modifier = Modifier.width(6.dp))
+                            ShakuntalamBrandCrestBadge(size = 22.dp, showGlowRing = true)
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (isHi)
-                                    "टेस्टबुक रेफरल एवं टेस्ट सीरीज़ लिंक (Code: SWTKLD)"
+                                    "शकुंतलम ऐप अपने दोस्तों के साथ शेयर करें"
                                 else
-                                    "Testbook Pass & Referral Link (Code: SWTKLD)",
-                                fontSize = 11.sp,
+                                    "Invite Friends to Shakuntalam",
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = SaffronGold
                             )
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = testbookPartnerUrl,
-                            fontSize = 10.5.sp,
-                            color = Color.White,
-                            fontWeight = FontWeight.Medium
-                        )
                         Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = if (isHi)
+                                "न्यू ईयर स्पेशल 85% डिस्काउंट • मासिक पास ₹19/माह (मूल मूल्य ₹129) • वार्षिक पास ₹199/वर्ष (मूल मूल्य ₹1,329)!"
+                            else
+                                "New Year Special 85% OFF • Monthly Pass ₹19/Mo (MRP ₹129) • Yearly Pass ₹199/Yr (MRP ₹1,329)!",
+                            fontSize = 10.5.sp,
+                            color = Color(0xFFE2E8F0),
+                            fontWeight = FontWeight.Medium,
+                            lineHeight = 15.sp
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                         Button(
-                            onClick = { copyToClipboard(testbookPartnerUrl, "Testbook Referral Link") },
+                            onClick = { copyToClipboard(shakuntalamShareMessage, "Shakuntalam Invite Message") },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(34.dp)
-                                .testTag("btn_copy_testbook_url"),
+                                .height(38.dp)
+                                .testTag("btn_copy_shakuntalam_invite"),
                             colors = ButtonDefaults.buttonColors(containerColor = SaffronGold),
-                            shape = RoundedCornerShape(6.dp)
+                            shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ContentCopy,
                                 contentDescription = null,
                                 tint = Navy900,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = if (isHi) "टेस्टबुक लिंक कॉपी करें (Code: SWTKLD)" else "Copy Testbook Link (Code: SWTKLD)",
-                                fontSize = 11.sp,
+                                text = if (isHi) "आमंत्रण संदेश कॉपी करें" else "Copy Invite Message",
+                                fontSize = 11.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Navy900
                             )
