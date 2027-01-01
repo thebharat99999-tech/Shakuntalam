@@ -40,7 +40,7 @@ object GoogleCredentialHelper {
 
         val credentialManager = CredentialManager.create(activity)
         val webClientId = try {
-            activity.getString(R.string.default_web_client_id)
+            activity.getString("")
         } catch (e: Exception) {
             onError("Google Web Client ID resource is not configured.")
             return
