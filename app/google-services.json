@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "350644228146",
+    "project_id": "shakuntalam-85671",
+    "storage_bucket": "shakuntalam-85671.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350644228146:android:ef3dfd212760b5b5966c2b",
+        "android_client_info": {
+          "package_name": "com.aistudio.shakuntalam.ebkapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEyAR-shSP5JPORk-xt0i7i2Nw6DXx8Es"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
